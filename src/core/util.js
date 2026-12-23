@@ -1,0 +1,10 @@
+export const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const ease = (t) => { const u = clamp(t); return u * u * (3 - 2 * u); };
+export const easeOut = (t) => 1 - (1 - clamp(t)) ** 3;
+export const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
+export const rand = (a = 1, b = null) => (b === null ? Math.random() * a : a + Math.random() * (b - a));
+export const pickOne = (list) => list[(Math.random() * list.length) | 0];
+export const TAU = Math.PI * 2;
+export const hash = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+export const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;

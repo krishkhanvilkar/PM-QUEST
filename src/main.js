@@ -1,0 +1,195 @@
+// Boot, the fixed-step loop, and the running order.
+import { view, cam, resize, present, updateCamera, g } from './core/view.js';
+import { Atlas, json, progress } from './core/assets.js';
+import { setFont, text } from './core/text.js';
+import { readInput, hit, onFirstGesture, device, releaseAll, script, held } from './core/input.js';
+import { setFxSheet, setWriter } from './core/fx.js';
+import { startAudio, sfx, play, audioState } from './core/audio.js';
+import { options } from './core/options.js';
+import { $, showCard, showOptions, showWork, showPad, sheetOpen, toggleMute } from './core/dom.js';
+import { World } from './game/world.js';
+import { drawHud } from './game/hud.js';
+import { Intro, loadIntro } from './scenes/intro.js';
+import { Title } from './scenes/title.js';
+import city from './worlds/city.js';
+
+const STEP = 1 / 60;
+const query = new URLSearchParams(location.search);
+const LEVELS = [city];
+let shared = null;
+let mode = null;
+let level = 0;
+let pages = 0;
+let paused = false;
+const totals = { kills: 0, falls: 0, time: 0 };
+
+async function loadShared() {
+  const [font, fx, items, cameo, crowd, suit, ...hero] = await Promise.all([json('assets/font.json'), Atlas.load('assets/fx'), Atlas.load('assets/items'), Atlas.load('assets/cameo'), Atlas.load('assets/crowd'), Atlas.load('assets/hero/suit'), ...[0, 1, 2, 3].map((n) => Atlas.load(`assets/hero/w${n}`))]);
+  setFont(font);
+  setFxSheet(fx);
+  setWriter((c, str, x, y, p, u) => text(c, str, x, y, { c: p.c, k: p.s, align: 'center', shadow: '#05060b', alpha: Math.min(1, (1 - u) * 3) }));
+  return { fx, items, cameo, crowd, suit, hero };
+}
+
+// ------------------------------------------------------------------ playing a universe
+class Play {
+  constructor(world) { this.world = world; this.playing = true; this.card = 0; cam.fade = 1; cam.tbars = 0; world.fadeIn = true; play(world.def.song, 1); }
+
+  update(dt) {
+    const w = this.world;
+    w.update(dt);
+    this.card += dt;
+    if (w.won && !this.done) { this.done = true; this.wait = 1.6; }
+    if (this.done && this.wait > 0) { this.wait -= dt; if (this.wait <= 0) finish(w); }
+  }
+
+  draw() { this.world.draw(); }
+
+  hud() {
+    drawHud(this.world, pages);
+    if (this.card < 4.2) this.titleCard();
+  }
+
+  titleCard() {
+    const t = this.card;
+    const a = Math.min(1, t * 2) * Math.min(1, (4.2 - t) * 1.6);
+    const { title, line } = this.world.def;
+    text(OG, title, view.w / 2, 168, { k: 6, align: 'center', shadow: '#05060b', alpha: a });
+    text(OG, line, view.w / 2, 226, { k: 2, align: 'center', c: '#f0d9a0', shadow: '#05060b', alpha: a });
+  }
+}
+
+async function startLevel(n) {
+  level = n;
+  busy(true);
+  const world = await World.load(LEVELS[n], shared);
+  busy(false);
+  setMode(new Play(world));
+  LEVELS[n + 1]?.preload?.();
+}
+
+let night = null;
+async function toTitle() {
+  night ??= await loadIntro();
+  busy(false);
+  pages = 0;
+  setMode(new Title(shared, night));
+  if (device.kind !== 'touch') $('play').focus({ preventScroll: true });
+}
+function toIntro() { setMode(new Intro(shared, night, () => startLevel(0))); }
+
+function finish(w) {
+  pages += w.stats.pages;
+  totals.kills += w.stats.kills;
+  totals.falls += w.stats.falls;
+  totals.time += w.time;
+  showCard(w.def.card, w.stats, next);
+}
+
+function next() { if (LEVELS[level + 1]) startLevel(level + 1); else startLevel(0); }
+
+// ------------------------------------------------------------------ shell
+function setMode(m) {
+  mode = m;
+  releaseAll();
+  cam.zoom = cam.tz = 1;
+  if (!m.title && !m.skip) cam.fx = null;
+  $('title').hidden = !m.title;
+  $('skip').hidden = !m.skip;
+  $('bpause').hidden = $('bmute').hidden = !m.playing;
+  showPad(m.playing);
+}
+
+addEventListener('keydown', (e) => {
+  if (!mode?.title || sheetOpen()) return;
+  const d = { ArrowDown: 1, ArrowUp: -1, KeyS: 1, KeyW: -1 }[e.code];
+  if (!d) return;
+  const list = [...document.querySelectorAll('#title button')];
+  list[(list.indexOf(document.activeElement) + d + list.length) % list.length].focus();
+});
+
+function busy(on) { $('load').hidden = !on; }
+
+function pause() {
+  if (paused || sheetOpen() || !mode?.playing || mode.done) return;
+  paused = true;
+  showOptions({ playing: true, close: () => { paused = false; }, quit: () => { paused = false; toTitle(); }, skip: () => { finish(mode.world); } });
+}
+
+function layout() {
+  const p = innerHeight > innerWidth * 1.05;
+  document.body.classList.toggle('portrait', p);
+  resize();
+  if (mode) showPad(mode.playing);
+}
+
+let last = 0;
+let acc = 0;
+const timing = { frame: 0, worst: 0, n: 0 };
+function step() {
+  readInput();
+  if (hit.mute) toggleMute();
+  if (hit.pause) pause();
+  if (mode.skip && (hit.ok || hit.pause) && mode.t > 0.6) { mode.finish(); return; }
+  if (!paused && !sheetOpen()) mode.update(STEP);
+  updateCamera(STEP);
+}
+function render() {
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
+  mode.draw();
+  present();
+  mode.hud?.();
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!mode || manual) return;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  acc += dt;
+  const t0 = performance.now();
+  let n = 0;
+  while (acc >= STEP && n < 4) { step(); acc -= STEP; n++; }
+  if (n === 4) acc = 0;
+  if (n) render();
+  const ms = performance.now() - t0;
+  timing.frame += (ms - timing.frame) * 0.05;
+  timing.n++;
+  if (timing.n > 30) timing.worst = Math.max(timing.worst, ms);
+}
+
+import { og as OG } from './core/view.js';
+let manual = false;
+
+async function boot() {
+  layout();
+  addEventListener('resize', layout);
+  addEventListener('orientationchange', () => setTimeout(layout, 200));
+  screen.orientation?.addEventListener?.('change', () => setTimeout(layout, 100));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  $('bpause').onclick = (e) => { e.currentTarget.blur(); pause(); };
+  onFirstGesture(() => startAudio());
+  const bar = setInterval(() => $('load').firstElementChild.style.setProperty('--p', `${(100 * progress.done) / Math.max(1, progress.total)}%`), 80);
+  shared = await loadShared();
+  $('play').onclick = () => { startAudio(); sfx('ui'); toIntro(); };
+  $('work').onclick = () => { sfx('ui'); showWork(() => $('work').focus()); };
+  $('opts').onclick = () => { sfx('ui'); showOptions({ close: () => $('opts').focus() }); };
+  $('skip').onclick = () => mode.finish?.();
+  if (query.has('level')) await startLevel(+query.get('level')); else await toTitle();
+  clearInterval(bar);
+  requestAnimationFrame((t) => { last = t; frame(t); });
+}
+
+boot().catch((e) => {
+  console.error(e);
+  $('load').hidden = false;
+  $('load').innerHTML = '<span>THE GAME COULD NOT LOAD</span><a href="https://krishkhanvilkar.vercel.app/">Go to the portfolio instead</a>';
+});
+
+// Test hooks: step the simulation by hand, look inside.
+window.__game = {
+  get mode() { return mode; }, get world() { return mode?.world; }, cam, view, timing, options, script, held, audioState, device,
+  manual(on) { manual = on; acc = 0; last = performance.now(); },
+  step(n = 1) { for (let i = 0; i < n; i++) step(); render(); },
+  tick: step, render, startLevel, showWork, sfx, toIntro, toTitle,
+};

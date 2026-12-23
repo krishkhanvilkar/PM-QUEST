@@ -1,0 +1,77 @@
+// Bakes Krish into sheets. `node art/build-hero.mjs <wear 0-3 | suit>`; run them side by side.
+import { krish, OX, OY } from './models/krish.mjs';
+import { walk, run } from './models/krish-moves.mjs';
+import { packAtlas } from './lib/atlas.mjs';
+
+export const AIMS = {
+  f: { gun: 0, handF: [31, -12] },
+  uf: { gun: 0.74, handF: [25, 9], nod: 0.12 },
+  u: { gun: 1.5, handF: [10, 27], nod: 0.2 },
+  df: { gun: -0.66, handF: [27, -27], nod: -0.12 },
+  d: { gun: -1.5, handF: [15, -40], nod: -0.2 },
+};
+
+/** Everything he does in the fight. */
+export function battle() {
+  const F = {};
+  for (const [k, a] of Object.entries(AIMS)) {
+    F[`idle_${k}`] = { ...a };
+    F[`idleb_${k}`] = { ...a, hip: [0, 93], handF: [a.handF[0], a.handF[1] - 0.6], wind: 0.3 };
+    F[`shot_${k}`] = { ...a, handF: [a.handF[0] - 3 * Math.cos(a.gun), a.handF[1] - 3 * Math.sin(a.gun)], twist: -1 };
+    F[`up_${k}`] = { ...a, hip: [0, 98], lean: 0.08, footF: [16, 26], toeF: -0.35, footN: [-22, 6], toeN: -0.9, handN: [-20, -34], wind: 0.2 };
+    F[`fall_${k}`] = { ...a, hip: [0, 98], lean: 0.03, footF: [14, 12], toeF: -0.2, footN: [-17, 18], toeN: -0.6, handN: [-30, -16], bendN: 1, wind: -0.8 };
+    F[`crouch_${k}`] = { ...a, hip: [-6, 50], lean: 0.17, footF: [17, 0], footN: [-30, 3], toeN: -0.8, handN: [2, -46], wind: 0.1 };
+  }
+  for (let i = 0; i < 12; i++) for (const k of ['f', 'uf', 'u', 'df']) {
+    const p = run(i / 12);
+    const a = AIMS[k];
+    F[`run_${k}${i}`] = { ...p, gun: a.gun + p.gun, handF: [a.handF[0], a.handF[1] - 2 + p.gun * 50], nod: (a.nod ?? 0) - 0.05 };
+  }
+  for (let i = 0; i < 12; i++) F[`stroll${i}`] = walk(i / 12, { gun: -1.05, handF: [14, -44], gunFront: true });
+  F.slide0 = { ...AIMS.f, hip: [-12, 44], lean: -0.3, footF: [44, 2], toeF: 0.25, footN: [6, 0], handN: [-30, -36], nod: -0.2, wind: 0.9 };
+  F.slide1 = { ...AIMS.f, hip: [-14, 37], lean: -0.46, footF: [52, 1], toeF: 0.35, footN: [8, 0], handN: [-32, -34], nod: -0.34, wind: 1 };
+  F.hurt = { gun: 0.5, handF: [22, -8], hip: [-4, 90], lean: -0.22, footF: [14, 4], footN: [-12, 0], handN: [-26, -30], nod: -0.2, lid: 0.9, wind: 0.7 };
+  F.land = { ...AIMS.f, hip: [-4, 66], lean: 0.2, footF: [14, 0], footN: [-20, 2], toeN: -0.5, handN: [-24, -34], wind: -0.4 };
+  F.down = { gun: null, handF: [22, -47], hip: [-10, 40], lean: 0.5, footF: [20, 0], footN: [-40, 4], toeN: -1.1, handN: [16, -46], nod: -0.4, lid: 0.9 };
+  F.hair = { gun: null, handF: [5, -51], handN: [16, 24], bendN: 1, nod: 0.12, lid: 0.9 };
+  F.hair2 = { gun: null, handF: [5, -51], handN: [6, 27], bendN: 1, nod: 0.2, lid: 0.9, wind: 0.6 };
+  F.gaze = { gun: null, nod: 0.2 };
+  F.stand = { gun: null };
+  F.catch = { gun: 0.9, handF: [22, 24], nod: 0.16 };
+  F.rest = { gun: -1.15, handF: [13, -45] };
+  return F;
+}
+
+/** Everything he does in the suit, before and after. */
+export function formal() {
+  const F = { stand: {}, blink: { lid: 0.95 }, gaze: { nod: 0.22 }, turn: { nod: -0.08, headX: -1 } };
+  for (let i = 0; i < 12; i++) F[`walk${i}`] = walk(i / 12);
+  F.fall0 = { hip: [0, 98], lean: 0.06, footF: [12, 20], toeF: -0.3, footN: [-16, 10], toeN: -0.8, handF: [34, 16], bendF: 1, handN: [-34, 12], bendN: 1, wind: -1 };
+  F.fall1 = { hip: [0, 98], lean: 0.1, footF: [14, 16], toeF: -0.2, footN: [-14, 16], toeN: -0.7, handF: [36, 24], bendF: 1, handN: [-36, 20], bendN: 1, wind: -1.2 };
+  F.land0 = { hip: [-4, 44], lean: 0.5, footF: [20, 0], footN: [-26, 3], toeN: -0.9, handF: [16, -48], bendF: 1, handN: [-26, -30], nod: -0.4, wind: -0.6 };
+  F.land1 = { hip: [-4, 50], lean: 0.38, footF: [18, 0], footN: [-24, 2], toeN: -0.8, handF: [14, -50], bendF: 1, handN: [-20, -40], nod: -0.1 };
+  F.rise0 = { hip: [-2, 74], lean: 0.2, footF: [13, 0], footN: [-15, 0], handN: [-8, -48], handF: [10, -50] };
+  F.rise1 = { hip: [0, 90], lean: 0.05, handN: [-6, -50] };
+  F.cuff0 = { handF: [9, -25], bendF: 1, handN: [24, -28], bendN: -1, nod: -0.16, lid: 0.5 };
+  F.cuff1 = { handF: [9, -23], bendF: 1, handN: [27, -27], bendN: -1, nod: -0.18, lid: 0.6 };
+  F.watch0 = { handN: [25, -17], bendN: -1, watch: true, nod: -0.2, lid: 0.55 };
+  F.watch1 = { handN: [25, -14], bendN: -1, watch: true, nod: -0.22, lid: 0.5 };
+  F.tie0 = { handF: [-9, -4], bendF: 1, nod: 0.1 };
+  F.tie1 = { handF: [-9, -1], bendF: 1, nod: 0.14 };
+  F.button = { handF: [-9, -32], bendF: 1, handN: [18, -32], bendN: -1, nod: -0.14 };
+  F.grab = { handF: [-6, -12], bendF: 1, handN: [12, -12], bendN: -1, fist: true, nod: -0.06 };
+  F.rip0 = { open: 0.25, handF: [6, -20], bendF: 1, handN: [-4, -22], bendN: -1, fist: true, nod: 0.06, wind: 0.3 };
+  F.rip1 = { open: 0.7, handF: [24, -22], bendF: 1, handN: [-24, -24], bendN: 1, fist: true, nod: 0.16, lean: -0.05, wind: 0.8 };
+  F.rip2 = { open: 1, handF: [40, -16], bendF: 1, handN: [-40, -18], bendN: 1, fist: true, nod: 0.22, lean: -0.08, wind: 1 };
+  for (const k of Object.keys(F)) F[k].outfit = 'suit';
+  return F;
+}
+
+export function bake(which) {
+  const suit = which === 'suit';
+  const set = suit ? formal() : battle();
+  const frames = Object.entries(set).map(([name, p]) => { const k = krish(suit ? p : { ...p, wear: +which }); return { name, img: k.img, pts: k.pts, ox: OX, oy: OY }; });
+  packAtlas(`assets/hero/${suit ? 'suit' : `w${which}`}`, frames, { width: 2048 });
+}
+
+if (process.argv[2]) bake(process.argv[2]);
