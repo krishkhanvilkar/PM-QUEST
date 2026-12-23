@@ -6,6 +6,10 @@ A mostly true story you can play, by Krish Khanvilkar: a short, cinematic pixel-
 
 **[Play it in the browser](https://krishkhanvilkar.github.io/PM-QUEST/)**, on desktop or phone. In a hurry? "Straight to the work" drops you at the lift, at the end of the road.
 
+## Install it on a phone
+
+Open the link and tap **Install the game** on the title screen. It gets its own icon, opens full screen and plays offline. On iPhone the button shows the three taps Apple requires (Share, Add to Home Screen, Add).
+
 ## The worlds
 
 | World | Boss | What it was really about |
@@ -39,4 +43,4 @@ Options, then Cheats, on the title screen or while paused. Each one is a switch,
 
 Plain JavaScript modules and Canvas 2D. No framework, no runtime dependencies, no build step to play. All art is drawn by the code in `art/` and baked to `assets/`. The score is written as text in `src/core/songs.js` and performed live in the browser. The nods to films, games and books are original drawings.
 
-Run it with any static file server from this folder. Design notes: [docs/DESIGN.md](docs/DESIGN.md).
+Run it with any static file server from this folder. After changing anything the game loads, run `node art/build-offline.mjs`, which lists every file and its fingerprint in `sw.js`. Design notes: [docs/DESIGN.md](docs/DESIGN.md).

@@ -16,7 +16,12 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="assets/icon.png">
-<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="COLD START">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -26,7 +31,7 @@
     <button id="skip" type="button" hidden>SKIP</button>
     <div id="top"><button id="bmute" type="button" aria-label="Mute sound" hidden></button><button id="bpause" type="button" aria-label="Pause" hidden></button></div>
     <section id="title" hidden>
-      <nav><button id="play" type="button">START</button><button id="work" type="button">STRAIGHT TO THE WORK</button><button id="opts" type="button">OPTIONS</button></nav>
+      <nav><button id="play" type="button">START</button><button id="work" type="button">STRAIGHT TO THE WORK</button><button id="opts" type="button">OPTIONS</button><button id="install" type="button" hidden>INSTALL THE GAME</button></nav>
     </section>
   </div>
   <div id="pad" hidden>

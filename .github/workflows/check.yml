@@ -1,0 +1,19 @@
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  offline-list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Every script parses
+        run: find src art sw.js -name '*.js' -o -name '*.mjs' | xargs -n1 node --check
+      - name: The offline file list matches what will be published
+        run: node art/build-offline.mjs --check

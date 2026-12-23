@@ -1,0 +1,32 @@
+{
+  "id": "/PM-QUEST/",
+  "name": "COLD START",
+  "short_name": "COLD START",
+  "description": "No introductions, no shortcuts. A cinematic pixel-art run-and-gun about building something from nothing, by Krish Khanvilkar.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#05060b",
+  "theme_color": "#05060b",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "assets/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "docs/shots/city.png", "sizes": "960x540", "type": "image/png", "form_factor": "wide", "label": "The City" },
+    { "src": "docs/shots/wall.png", "sizes": "960x540", "type": "image/png", "form_factor": "wide", "label": "The Wall" },
+    { "src": "docs/shots/city.png", "sizes": "960x540", "type": "image/png", "label": "The City" },
+    { "src": "docs/shots/wall.png", "sizes": "960x540", "type": "image/png", "label": "The Wall" },
+    { "src": "docs/shots/dunes.png", "sizes": "960x540", "type": "image/png", "label": "The Dunes" }
+  ],
+  "shortcuts": [
+    { "name": "Straight to the work", "url": "./?go=work", "icons": [{ "src": "assets/app/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ],
+  "related_applications": [{ "platform": "webapp", "url": "https://krishkhanvilkar.github.io/PM-QUEST/manifest.webmanifest" }]
+}

@@ -8,6 +8,7 @@ import { startAudio, sfx, play, muffle, audioState } from './core/audio.js';
 import { listen, settle, record, toggle, count, cheat, CHEATS } from './game/cheats.js';
 import { options, strain } from './core/options.js';
 import { $, showCard, showEnd, showOptions, showWork, showPad, sheetOpen, toggleMute } from './core/dom.js';
+import { startApp } from './core/app.js';
 import { World } from './game/world.js';
 import { drawHud } from './game/hud.js';
 import { Intro, loadIntro } from './scenes/intro.js';
@@ -128,7 +129,7 @@ addEventListener('keydown', (e) => {
   if (!mode?.title || sheetOpen()) return;
   const d = { ArrowDown: 1, ArrowUp: -1, KeyS: 1, KeyW: -1 }[e.code];
   if (!d) return;
-  const list = [...document.querySelectorAll('#title button')];
+  const list = [...document.querySelectorAll('#title button:not([hidden])')];
   list[(list.indexOf(document.activeElement) + d + list.length) % list.length].focus();
 });
 
@@ -210,9 +211,11 @@ async function boot() {
   $('work').onclick = () => { startAudio(); sfx('ui'); toOutro({ straight: true }); };
   $('opts').onclick = () => { sfx('ui'); showOptions({ close: () => $('opts').focus() }); };
   $('skip').onclick = () => mode.finish?.();
-  if (query.has('level')) await startLevel(+query.get('level')); else await toTitle();
+  if (query.has('level')) await startLevel(+query.get('level')); else if (query.get('go') === 'work') { night ??= await loadIntro(); await toOutro({ straight: true }); } else await toTitle();
   clearInterval(bar);
   requestAnimationFrame((t) => { last = t; frame(t); });
+  // Last, so saving things for later never slows down the first screen
+  startApp({ calm: () => !greeted && !!mode?.title, playing: () => !!mode?.playing, pause });
 }
 
 boot().catch((e) => {
