@@ -63,6 +63,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #sheet .btn.main { text-decoration: none; background: var(--gold); color: #17100a; padding: 8px 20px; }
 #sheet a:hover, #sheet .btn:hover { color: #fff; text-decoration-color: var(--gold); }
 #sheet .btn.main:hover { background: #ffd06a; color: #17100a; }
+#sheet .steps { margin: 0 0 14px; padding-left: 1.5em; }
+#sheet .steps li { margin-bottom: 8px; padding-left: 4px; }
+#sheet .steps li::marker { color: var(--gold); }
+#sheet .steps b { font-weight: 400; color: var(--gold); }
 #sheet .set { display: grid; grid-template-columns: 1fr auto; gap: 4px 26px; margin: 0 0 14px; align-items: center; }
 #sheet .set button { min-width: 84px; min-height: 44px; text-align: right; color: var(--gold); font-size: 17px; }
 #sheet .set span { font-size: 17px; }
@@ -94,3 +98,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #sheet .stats b { font-weight: 400; color: var(--gold); font-size: 22px; }
 .reading #pad, .reading #skip, .reading #top { visibility: hidden; }
 #sheet .row.top { margin: 4px 0 26px; }
+/* Small screens have no room for a fourth line under the name of the game */
+@media (max-height: 520px) { #title nav { grid-template-columns: auto 1fr; } #play, #work { grid-column: 1 / -1; } }
+.portrait #title nav { grid-template-columns: auto 1fr; }
+.portrait #play, .portrait #work { grid-column: 1 / -1; }
+main:has(#title:not([hidden])) ~ #sheet:not(.clear) { background: rgba(5,6,11,.93); }

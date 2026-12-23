@@ -3,6 +3,7 @@ import { options, saveOptions } from './options.js';
 import { applyVolume, sfx } from './audio.js';
 import { touch, device, releaseAll } from './input.js';
 import { view } from './view.js';
+import { offline, keep } from './app.js';
 import { CHEATS, status, toggle, allOff, count, watch } from '../game/cheats.js';
 
 export const $ = (id) => document.getElementById(id);
@@ -118,10 +119,12 @@ export function showOptions(how = {}) {
     ['calm', 'Reduced flashes and motion', () => (options.calm ? 'ON' : 'OFF'), () => { options.calm = !options.calm; }],
     ['low', 'Lighter graphics', () => (options.low ? 'ON' : 'OFF'), () => { options.low = !options.low; }]];
   if (device.kind === 'touch') rows.unshift(['autofire', 'Automatic fire', () => (options.autofire ? 'ON' : 'OFF'), () => { options.autofire = !options.autofire; }]);
+  if (offline.state !== 'none') rows.push(['offline', 'Play offline', () => ({ off: 'SAVE', saving: `${Math.round(offline.part * 100)}%`, ready: 'READY', failed: 'TRY AGAIN' })[offline.state], keep]);
   const box = openSheet(`<h2>${playing ? 'Paused' : 'Options'}</h2><div class="set">${rows.map(([k, n]) => `<span id="l-${k}">${n}</span><button type="button" data-k="${k}" aria-labelledby="l-${k}"></button>`).join('')}</div>${device.kind === 'touch' ? THUMBS : CONTROLS}
     <div class="row"><button class="btn main" type="button" data-x>${playing ? 'RESUME' : 'DONE'}</button><button class="btn" type="button" data-cheats>Cheats${n ? ` (${n} on)` : ''}</button>${playing ? '<button class="btn" type="button" data-skip>Skip this level</button><button class="btn" type="button" data-work>The work</button><button class="btn" type="button" data-quit>Title</button>' : ''}</div>`, { close });
-  const draw = () => rows.forEach(([k, , v]) => { box.querySelector(`[data-k=${k}]`).textContent = v(); });
+  const draw = () => rows.forEach(([k, , v]) => { const b = box.querySelector(`[data-k=${k}]`); if (b) b.textContent = v(); });
   draw();
+  offline.tell = draw;
   rows.forEach(([k, , , f]) => { box.querySelector(`[data-k=${k}]`).onclick = () => { f(); saveOptions(); applyVolume(); drawMute(); sfx('ui'); draw(); }; });
   box.querySelector('[data-x]').onclick = closeSheet;
   box.querySelector('[data-cheats]').onclick = () => { sfx('ui'); showCheats(() => showOptions(how)); };

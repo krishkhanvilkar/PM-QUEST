@@ -14,6 +14,8 @@
 
 **Cheats.** One list in `src/game/cheats.js` drives the menu, the typed words and the direction code. Flight (`flight.js`) is its own way of moving: momentum, a cape simulated as a hanging chain, and a beam traced against everything in its path. The suit, the co-founder and the black-and-white print are in `tricks.js`. Their art is only downloaded when someone asks for it.
 
+**As an app.** `manifest.webmanifest` makes it installable and `sw.js` keeps it for offline play. A visitor only downloads what they play; an installed copy saves everything. Files are stored by fingerprint, so an update downloads only what changed, a half-finished deploy is refused, and a new version never interrupts a game. Add `?app` to try this on localhost.
+
 **Tone.** Deadpan. He undersells, the scenery oversells, and the last line belongs to Camus.
 
 **Speed.** Fixed 60 Hz simulation. If a device stays below 40 fps for about two seconds, reflections, rain and faint glows get lighter.

@@ -30,6 +30,8 @@ export function startAudio() {
   play(...want);
   applyVolume();
   timer = setInterval(tick, 40);
+  // A phone call or a trip to another app can leave the sound off until the next touch
+  addEventListener('pointerup', () => { if (ac.state !== 'running' && !document.hidden) ac.resume().catch(() => {}); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) ac.suspend(); else ac.resume(); });
 }
 
