@@ -15,6 +15,8 @@ export class Crowd {
     Object.assign(this, { world, y, drop, atlas });
     this.p = world.def.layers[layer].p;
     this.folk = list.map(([x, name, n = 2, rate = 1, flip = false, up = 0], i) => ({ x, name, n, rate, flip, up, i, nature: nature(i + x), t: 0, act: null, fan: !!atlas.meta[`${name}_see0`] }));
+    // Nobody is the same height twice. The ones who are being looked at keep their exact pixels
+    for (const f of this.folk) f.tall = f.fan ? 1 : 0.94 + 0.06 * nature(f.i * 3 + 1);
   }
 
   has(f, act) { return !!this.atlas.meta[`${f.name}_${act}0`]; }
@@ -69,11 +71,11 @@ export class Crowd {
       if (X < -120 || X > view.w + 120) continue;
       const y = this.y - f.up - cam.y + this.drop;
       const a = f.act;
-      if (!a) { this.atlas.draw(g, `${f.name}${Math.floor(f.t * f.rate + f.x) % f.n}`, X, y, { flip: f.flip }); continue; }
+      if (!a) { this.atlas.draw(g, `${f.name}${Math.floor(f.t * f.rate + f.x) % f.n}`, X, y, { flip: f.flip, sx: f.tall, sy: f.tall }); continue; }
       const n = f.counts?.[a.name] ?? ((f.counts ??= {})[a.name] = this.count(f, a.name));
       // A look unfolds once, slowly; everything else is a quick back-and-forth
       const k = a.name === 'see' ? Math.min(n - 1, Math.floor((a.t / a.life) * (n + 0.6))) : Math.floor(a.t * (a.name === 'cheer' ? 6 : 3)) % n;
-      this.atlas.draw(g, `${f.name}_${a.name}${k}`, X, y, { flip: hx < X });
+      this.atlas.draw(g, `${f.name}_${a.name}${k}`, X, y, { flip: hx < X, sx: f.tall, sy: f.tall });
     }
   }
 }

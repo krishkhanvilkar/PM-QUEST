@@ -7,11 +7,12 @@ import { options } from '../core/options.js';
 import { WALL } from './cameos-wall.js';
 import { DUNES } from './cameos-dunes.js';
 import { GRAND } from './cameos-grand.js';
+import { NICHE } from './cameos-niche.js';
 
 const GLYPHS = 'ABCDEFGHJKLMNPRSTUVXYZ0123456789';
 
 // The shows that deserve an open view. They wait for a gap between the buildings and then take it
-const SHOWS = new Set(['duel', 'regent', 'barrel', 'prophet', 'wormriders', 'colossus', 'forest', 'kaiju', 'giant', 'leviathan', 'knight', 'code', 'watcher', 'portal']);
+const SHOWS = new Set(['hover', 'errand', 'exit', 'slab', 'regent', 'barrel', 'prophet', 'wormriders', 'colossus', 'forest', 'kaiju', 'giant', 'leviathan', 'knight', 'code', 'watcher', 'portal']);
 const SHOW_DEPTH = 0.56;
 
 // Sky flashes stay behind the street, so the fight in front is never washed out
@@ -88,6 +89,7 @@ export const CAMEOS = {
   ...WALL,
   ...DUNES,
   ...GRAND,
+  ...NICHE,
   // Something very large out past the harbour, with a spine full of light
   kaiju: (d) => {
     const from = d.spot() + 60;

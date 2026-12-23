@@ -245,6 +245,6 @@ function nameCard(t) {
   text(og, 'KRISH', x, y - 44, { k: narrow ? 5 : 6, c: '#fff', shadow: '#05060b', alpha: a, ...o });
   text(og, 'KHANVILKAR', x, y + 4, { k: narrow ? 5 : 6, c: '#f0b83c', shadow: '#05060b', alpha: a, ...o });
   const b = ease((t - 1) * 3);
-  text(og, 'Builds products from first principles', x, y + 62, { k: 2, c: '#f4efe2', shadow: '#05060b', alpha: b, ...o });
-  text(og, 'to live users.', x, y + 82, { k: 2, c: '#f4efe2', shadow: '#05060b', alpha: b, ...o });
+  text(og, 'Has been asked to stay in his lane.', x, y + 62, { k: 2, c: '#f4efe2', shadow: '#05060b', alpha: b, ...o });
+  text(og, 'Is still looking for the lane.', x, y + 82, { k: 2, c: '#f4efe2', shadow: '#05060b', alpha: b, ...o });
 }

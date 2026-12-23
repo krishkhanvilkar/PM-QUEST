@@ -43,7 +43,7 @@ export class Pickup {
       if (this.y > world.floor - 24) { this.y = world.floor - 24; this.vy *= -0.3; this.vx *= 0.7; }
     }
     const d = Math.hypot(p.x - this.x, p.y - 80 - this.y);
-    if (this.kind === 'page' && d < 130 && !p.dead) { this.x += (p.x - this.x) * 9 * dt; this.y += (p.y - 90 - this.y) * 9 * dt; }
+    if (this.kind === 'page' && (d < 130 || this.called) && !p.dead) { this.x += (p.x - this.x) * 9 * dt; this.y += (p.y - 90 - this.y) * 9 * dt; }
     if (!p.dead && overlap({ x: this.x - 20, y: this.y - 20, w: 40, h: 40 }, { x: p.x - 24, y: p.y - 172, w: 48, h: 174 })) this.take(world, p);
     if (this.life < 0) this.gone = true;
   }
@@ -52,8 +52,8 @@ export class Pickup {
     this.gone = true;
     if (this.kind === 'page') { world.stats.pages++; sfx('page'); sparks(this.x, this.y, 6, { c: '#fff0c8', v: 160 }); return; }
     ring(this.x, this.y, 60, '#ffffff');
-    if (this.kind === 'chai') { p.hp = Math.min(FULL, p.hp + 3); sfx('heal'); word('CUTTING CHAI', p.x, p.y - 196, '#ffcf8a', 2); return; }
-    if (this.kind === 'shirt') { p.hp = FULL; sfx('heal'); word(`FRESH SHIRT: ${this.label}`, p.x, p.y - 200, '#ffe07a', 2); return; }
+    if (this.kind === 'chai') { p.hp = Math.max(p.hp, Math.min(FULL, p.hp + 2)); sfx('heal'); word('CUTTING CHAI', p.x, p.y - 196, '#ffcf8a', 2); return; }
+    if (this.kind === 'shirt') { p.hp = Math.max(p.hp, FULL); sfx('heal'); word(`FRESH SHIRT: ${this.label}`, p.x, p.y - 200, '#ffe07a', 2); return; }
     p.weapon = this.kind;
     p.ammo = WEAPONS[this.kind].time;
     sfx('pick');

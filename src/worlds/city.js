@@ -179,7 +179,7 @@ class SlushPile extends Boss {
 export default {
   id: 'city',
   title: 'THE CITY',
-  line: 'Everyone here knows someone. He knows how to build.',
+  line: 'Everyone here knows someone. He knows a shortcut: doing the work.',
   song: 'city',
   length: LENGTH,
   floor: FLOOR,
@@ -188,20 +188,20 @@ export default {
   checkpoints: [170, 1500, 2900, 4300, 5500],
   layers: [{ src: 'sky', p: 0.03, drift: 5 }, { src: 'far', p: 0.1, glows: true }, { src: 'near', p: 0.26, glows: true }, { src: 'street', p: 0.82, glows: true }],
   vistas: { period: 4080, p: 0.82, list: [[380, 1260], [2340, 3340]] },
-  cameos: ['duel', 'regent', 'barrel', 'swinger', 'bolt', 'home', 'cycle', 'kaiju', 'saucer', 'watcher', 'portal', 'train', 'taxis', 'bombers', 'timecar', 'code', 'incursion', 'lightning'],
+  cameos: ['code', 'kaiju', 'hover', 'errand', 'regent', 'exit', 'barrel', 'swinger', 'bolt', 'home', 'cycle', 'saucer', 'watcher', 'portal', 'train', 'taxis', 'bombers', 'timecar', 'incursion', 'lightning'],
   crowd: { layer: 3, y: 503, list: [
-    [300, 'uncle', 2, 0.6], [440, 'rhea', 2, 0.7], [560, 'twin1', 2, 1.6], [655, 'twin2', 2, 1.4, true], [860, 'pink', 2, 1.2], [1010, 'sleuth', 2, 0.7, true],
-    [1190, 'rider', 2, 2.2], [1330, 'tux', 2, 0.4], [1580, 'rocker', 4, 7, true, 0], [1730, 'maya', 2, 0.6], [1880, 'cat', 2, 0.9, true], [2010, 'sweet', 2, 0.5], [2120, 'sheet', 2, 2], [2290, 'astro', 2, 1],
-    [2520, 'guest', 4, 4.5], [2680, 'guest', 4, 4.1, true], [2780, 'noor', 2, 0.6, true], [2870, 'sword', 2, 0.5], [3060, 'bag', 2, 3.4], [3240, 'marine', 2, 1.1, true], [3420, 'turban', 4, 6], [3560, 'pink', 2, 1, true],
-    [3720, 'chef', 2, 1.4], [3900, 'twin3', 2, 1.3, true], [4040, 'tara', 2, 0.5], [4180, 'uncle', 2, 0.6], [4390, 'cat', 2, 1], [4550, 'chemist', 2, 0.6], [4700, 'turban', 4, 6.4, true], [4840, 'sheet', 2, 2.4, true], [4950, 'bag', 2, 3], [5080, 'rhea', 2, 0.6, true], [5200, 'sleuth', 2, 0.7], [5340, 'straw', 2, 2], [5480, 'rider', 2, 2]] },
+    [300, 'uncle', 2, 0.6], [440, 'rhea', 2, 0.7], [560, 'twin1', 2, 1.6], [655, 'twin2', 2, 1.4, true], [755, 'leela', 4, 0.9], [860, 'pink', 2, 1.2], [1010, 'sleuth', 2, 0.7, true],
+    [1190, 'rider', 2, 2.2], [1330, 'tux', 2, 0.4], [1450, 'zara', 4, 1, true], [1580, 'rocker', 4, 7, true, 0], [1730, 'maya', 2, 0.6], [1880, 'cat', 2, 0.9, true], [2010, 'sweet', 2, 0.5], [2120, 'sheet', 2, 2], [2290, 'astro', 2, 1], [2400, 'leela', 4, 0.9, true],
+    [2520, 'guest', 4, 4.5], [2680, 'guest', 4, 4.1, true], [2780, 'noor', 2, 0.6, true], [2870, 'sword', 2, 0.5], [3060, 'bag', 2, 3.4], [3240, 'marine', 2, 1.1, true], [3330, 'zara', 4, 1], [3420, 'turban', 4, 6], [3560, 'pink', 2, 1, true],
+    [3720, 'chef', 2, 1.4], [3900, 'twin3', 2, 1.3, true], [4040, 'tara', 2, 0.5], [4180, 'uncle', 2, 0.6], [4285, 'leela', 4, 0.9], [4390, 'cat', 2, 1], [4550, 'chemist', 2, 0.6], [4700, 'turban', 4, 6.4, true], [4840, 'sheet', 2, 2.4, true], [4950, 'bag', 2, 3], [5080, 'rhea', 2, 0.6, true], [5200, 'sleuth', 2, 0.7], [5340, 'straw', 2, 2], [5480, 'rider', 2, 2]] },
   skins: { gunner: 'suit', flyer: 'drone', roller: 'ball', turret: 'printer' },
   wet: { y: 516, alpha: 0.42, wave: 2.4, squash: 1.35, tint: 'rgba(8,10,26,.3)' },
   rain: { heavy: 0.9, wind: 0.2, floor: 430 },
   Boss: SlushPile,
   hints: [
-    { x: 180, keys: 'A AND D TO MOVE   SPACE TO JUMP   J OR CLICK TO SHOOT', touch: 'LEFT THUMB MOVES AND AIMS   HE FIRES BY HIMSELF', pad: 'STICK TO MOVE   X TO SHOOT   A TO JUMP' },
+    { x: 180, keys: 'A AND D TO MOVE   SPACE TO JUMP   J OR CLICK TO SHOOT', touch: 'LEFT THUMB MOVES AND AIMS   RIGHT THUMB DOES THE REST', pad: 'STICK TO MOVE   X TO SHOOT   A TO JUMP' },
     { x: 1080, keys: 'HOLD W TO AIM UP', touch: 'PUSH THE STICK UP TO AIM UP', pad: 'STICK UP TO AIM UP' },
-    { x: 1640, keys: 'S AND D TOGETHER: SLIDE THROUGH ANYTHING', touch: 'STICK DOWN AND FORWARD: SLIDE THROUGH ANYTHING', pad: 'B TO SLIDE THROUGH ANYTHING' },
+    { x: 1640, keys: 'S AND D TOGETHER: SLIDE THROUGH ANYTHING', touch: 'THE SMALL BUTTON SLIDES THROUGH ANYTHING', pad: 'B TO SLIDE THROUGH ANYTHING' },
   ],
   build(w) {
     const taxi = (x) => { w.prop('taxi', x); w.solids.push({ x: x + 84, y: FLOOR - 119, w: 142, h: 8, oneway: true }, { x: x + 12, y: FLOOR - 80, w: 288, h: 8, oneway: true }); };

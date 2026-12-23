@@ -1,6 +1,6 @@
 # COLD START
 
-A founder story you can play, by Krish Khanvilkar: a short, cinematic pixel-art run-and-gun about building something with no introductions and no shortcuts. Every boss was a real problem.
+A mostly true story you can play, by Krish Khanvilkar: a short, cinematic pixel-art run-and-gun about building things with no introductions and no shortcuts. Every boss was a real problem. The explosions are metaphors.
 
 ![Clips from the opening, the three worlds and the ending](docs/film.gif)
 
@@ -11,8 +11,8 @@ A founder story you can play, by Krish Khanvilkar: a short, cinematic pixel-art 
 | World | Boss | What it was really about |
 |---|---|---|
 | The City | The Slush Pile | [Recruit AI](https://krishkhanvilkar.vercel.app/recruit-ai): problem to production in 14 days |
-| The Wall | The Grey Zone | [Seedr's first pivot](https://krishkhanvilkar.vercel.app/decisions/regulation-pivot): the regulation is part of the spec |
-| The Dunes | The Install | [Seedr's second pivot](https://krishkhanvilkar.vercel.app/decisions/android-to-web): Android to web |
+| The Wall | The Grey Zone | A hospital pilot and [a regulatory pivot](https://krishkhanvilkar.vercel.app/decisions/regulation-pivot): the constraint is part of the spec |
+| The Dunes | The Install | [The last step](https://krishkhanvilkar.vercel.app/decisions/android-to-web): Android to web |
 
 ![The City](docs/shots/city.png)
 ![The Wall](docs/shots/wall.png)
@@ -24,12 +24,16 @@ A founder story you can play, by Krish Khanvilkar: a short, cinematic pixel-art 
 | Move | A and D, or arrows | Left stick |
 | Aim up | W | Stick up |
 | Crouch | S | Stick down |
-| Slide | S with A or D, or Shift | Slide button |
+| Slide | S with A or D, or Shift | Slide button only |
 | Jump | Space | Jump button |
-| Shoot | J or left mouse button | Fire button, or automatic |
+| Shoot | J or left mouse button | Fire button |
 | Pause, mute | Esc or P, M | Top of the screen |
 
-Gamepads work too. Options include story mode, screen shake, calmer effects and lighter graphics.
+Gamepads work too. Aiming is assisted on touch; automatic fire is off, and can be switched on in Options. Options also include story mode, screen shake, calmer effects and lighter graphics.
+
+## Cheats
+
+Options, then Cheats, on the title screen or while paused. Each one is a switch, they all work together, and on a keyboard they can be typed at any time. Try `THINK` for a cape, no rifle and a very direct look; `BABAYAGA` to change into the suit mid-stride and back; `SHADOWCLONE` for a co-founder half a second behind; `CHINATOWN` for the director's cut.
 
 ## How it is made
 

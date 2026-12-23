@@ -53,7 +53,12 @@ const HEADS = {
   fedora: (f, n) => { face({ sk: '#8a5a3c', hair: '#1a1420' })(f, n); const k = five('#4a4048').map(hex); f.flat([[n[0] - 17, n[1] + 21], [n[0] + 19, n[1] + 19], [n[0] + 17, n[1] + 16], [n[0] - 15, n[1] + 18]], k[2]); f.form([[n[0] - 10, n[1] + 19, 1], [n[0] - 9, n[1] + 32], [n[0] - 1, n[1] + 31], [n[0] + 7, n[1] + 33], [n[0] + 10, n[1] + 19, 1]], k[2]); f.brush([n[0] - 10, n[1] + 21], [n[0] + 10, n[1] + 20], k[0], { w: 3 }); },
 };
 
-/** Nobody on this street is taller than Krish: take rows out below the head. */
+/**
+ * Nobody on this street is taller than Krish, hat included, and no two of them are quite the same
+ * height. Extra rows to lose, on top of what each entry already asks for.
+ */
+const HEIGHT = { sword: 16, sleuth: 13, marine: 12, guest: 11, chef: 13, stranger: 6, tux: 3, turban: 9, rider: 2, straw: 8, bag: 4, astro: 6, cat: 2, chemist: 5, uncle: 1, twin1: 4, twin3: 9, stapler: 2 };
+/** Take rows out below the head. */
 function shorter(im, rows) {
   if (!rows) return im;
   const f = new Ink(im.w, im.h, im.ox, im.oy);
@@ -75,10 +80,12 @@ const REACT = {
 };
 const lens = (f) => { f.flat([[46, 152], [54, 153], [55, 139], [47, 138]], '#14141c'); f.flat([[46, 151], [48, 151], [49, 139], [47, 139]], '#8ae8ff'); f.dot(53, 150, '#ff4a3a'); };
 function react(name, swap, headFn, { short = 14, outfit = 'henley', wear = null, acts = ['gasp', 'duck', 'cheer', 'film'] }) {
+  short += HEIGHT[name] ?? 0;
   for (const act of acts) REACT[act].forEach((p, i) => { const r = dressed(swap, { outfit, build: 0.86, ...p, headFn }); if (act !== 'duck') wear?.(r.img, act === 'cheer' ? i * 6 : 0); if (act === 'film') lens(r.img); F.push({ name: `${name}_${act}${i}`, img: settle(shorter(r.img, short)), ox: OX, oy: OY }); });
 }
 function add(name, swap, poses, headFn, { short = 14, after = null, before = null, outfit = 'henley', wear = null, acts, build = 0.86 } = {}) {
   react(name, swap, headFn, { short, outfit, wear, acts });
+  short += HEIGHT[name] ?? 0;
   poses.forEach((p, i) => { const r = dressed(swap, { outfit, build, handF: [8, -50], handN: [-6, -51], ...p, headFn }); wear?.(r.img, 0); after?.(r.img, i, r.pts); let im = r.img; if (before) { const u = new Ink(im.w, im.h, OX, OY); before(u, i); u.draw(im, 0, 0); im = u; } F.push({ name: `${name}${i}`, img: settle(shorter(im, short)), ox: OX, oy: OY }); });
 }
 const sway = (a, b) => [a, { ...a, ...b }];
@@ -118,7 +125,17 @@ add('straw', { ...top('#c82a2a'), ...legs('#2f5aa0'), ...skin('#d89a6a') }, sway
 add('stranger', { ...top('#8a6a48'), ...legs('#5a4a3a'), ...skin('#b87e54') }, sway({ handF: [-4, -36], bendF: 1, handN: [4, -44] }, { handF: [-4, -36], bendF: 1, handN: [4, -44], nod: 0.05 }), (f, n, P) => { face({ sk: '#b87e54', hair: '#8a6040', beard: '#7a5438' })(f, n, P); const k = five('#6a4a2c').map(hex); f.form([[n[0] - 21, n[1] + 24], [n[0] - 12, n[1] + 20], [n[0] + 10, n[1] + 18], [n[0] + 21, n[1] + 20], [n[0] + 10, n[1] + 23], [n[0] - 10, n[1] + 25]], k[2]); f.form([[n[0] - 10, n[1] + 22, 1], [n[0] - 7, n[1] + 34], [n[0], n[1] + 31], [n[0] + 7, n[1] + 34], [n[0] + 9, n[1] + 21, 1]], k[2]); f.brush([n[0] - 10, n[1] + 24], [n[0] + 9, n[1] + 22], k[0], { w: 2 }); f.brush([n[0] + 8, n[1] + 6], [n[0] + 15, n[1] + 4], '#c8a06a', { w: 1.6 }); }, { short: 10, acts: ['gasp', 'film'], after: (f) => { const m = f.form([[-22, 144], [-27, 112], [-30, 84, 1], [0, 72, 1], [30, 86, 1], [25, 116], [18, 144], [0, 148]], '#5a7048'); f.form([[-24, 144], [-34, 84], [-14, 74], [-10, 120]], '#33452e', m); for (const y of [96, 104]) f.brush([-28, y], [28, y + 1], '#e8dcc0', { w: 2, bend: -5, clip: m }); f.brush([-28, 88], [28, 90], '#c88a3a', { w: 2, bend: -7, clip: m }); f.brush([0, 146], [2, 74], '#2a3826', { w: 1.4, clip: m }); } });
 // He was told he could keep it
 add('stapler', { ...top('#d8d0a8'), ...legs('#4a4438'), ...skin('#d8b094') }, sway({ handF: [12, -18], bendF: -1, handN: [16, -20], bendN: -1, lean: 0.05, nod: -0.1 }, { handF: [11, -17], bendF: -1, handN: [15, -19], bendN: -1, lean: 0.05, nod: -0.05 }), face({ sk: '#d8b094', hair: '#7a5a3a', glasses: '#e8f0f4', beard: '#7a5a3a' }), { short: 22, build: 1, after: (f) => { f.form([[18, 122], [18, 130], [36, 132], [42, 127], [40, 121]], '#d8201c'); f.brush([19, 129], [36, 131], '#ff7a6a', { w: 1.4 }); f.brush([18, 122], [41, 122], '#3a3a44', { w: 2 }); f.brush([4, 142], [8, 108], '#8a2a22', { w: 5, w1: 6 }); } });
-for (const w of women()) F.push({ ...w, img: settle(w.img, 0.34) });
+/** A few people get better light than the street would normally allow: less haze, and a warm edge. */
+function lit(im) {
+  settle(im, 0.1);
+  const solid = (x, y) => x >= 0 && y >= 0 && x < im.w && y < im.h && im.px[(y * im.w + x) * 4 + 3];
+  const edge = [];
+  for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) if (solid(x, y) && (!solid(x + 1, y) || !solid(x, y - 1))) edge.push((y * im.w + x) * 4);
+  for (const i of edge) im.px.set(mixc([im.px[i], im.px[i + 1], im.px[i + 2]], [255, 206, 150], 0.34), i);
+  return im;
+}
+const TALL = { rhea: 0, leela: 0, noor: 3, maya: 5, tara: 6, isha: 4, zara: 9 };
+for (const w of women()) F.push({ ...w, img: lit(shorter(w.img, TALL[w.name.split(/[0-9_]/)[0]])) });
 // A sheet, two holes, prescription sunglasses
 for (let i = 0; i < 2; i++) { const f = new Ink(110, 190, 50, 180); const m = f.form([[-24, 0, 1], [-20, 60], [-19, 118], [-12, 146], [2, 154], [16, 146], [22, 116], [24, 60], [30, 0, 1], [22, 6 + i * 2], [12, 0], [2, 7 - i], [-8, 0], [-16, 6]], '#e4e4ee'); f.form([[-30, 0], [-22, 120], [-10, 148], [-6, 100], [-10, 0]], '#9a9cb8', m); for (const [a, b] of [[-2, 4], [9, 13], [17, 22]]) f.brush([a, 104], [b, 6], '#b4b6cc', { w: 2, bend: 2, clip: m }); f.flat([[-3, 134], [6, 134], [5, 126], [-1, 126]], '#101018'); f.flat([[9, 134], [18, 133], [16, 126], [10, 126]], '#101018'); f.brush([-14, 131], [18, 133], '#101018'); F.push({ name: `sheet${i}`, img: settle(f, 0.25), ox: 50, oy: 180 }); }
 

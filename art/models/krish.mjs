@@ -26,7 +26,7 @@ const BASE = {
   fist: false, lid: 0.25, wind: 0,
   wear: 0, // 0 clean, 1 dusty and nicked, 2 torn, 3 wrecked
   open: 0, // jacket being torn open, 0..1
-  build: 1, headFn: null, pistol: false, // other people borrow this body
+  build: 1, bulk: 1, sleeves: null, headFn: null, pistol: false, // other people borrow this body
 };
 
 export function krish(pose = {}) {
@@ -46,8 +46,8 @@ export function krish(pose = {}) {
     arm(f, shF, far, suit, true, P);
   };
   if (!P.gunFront) armF();
-  leg(f, [P.hip[0] + 5.4, P.hip[1]], P.footF, P.toeF, true, suit, P.wear, tall);
-  leg(f, [P.hip[0] - 5.2, P.hip[1]], P.footN, P.toeN, false, suit, P.wear, tall);
+  leg(f, [P.hip[0] + 5.4 * P.bulk, P.hip[1]], P.footF, P.toeF, true, suit, P.wear, tall, P.bulk);
+  leg(f, [P.hip[0] - 5.2 * P.bulk, P.hip[1]], P.footN, P.toeN, false, suit, P.wear, tall, P.bulk);
   neck(f, T, suit && !P.open);
   if (suit && !P.open) jacket(f, T);
   else {
@@ -64,18 +64,22 @@ export function krish(pose = {}) {
   const e = far.end;
   const reachOut = P.pistol ? 23 : 46;
   const muzzle = [OX + e[0] + Math.cos(g) * reachOut - Math.sin(g) * 4, OY - e[1] - Math.sin(g) * reachOut - Math.cos(g) * 4];
-  return { img: f, pts: { muzzle, head: [OX + T(4, 64)[0], OY - T(4, 64)[1]] } };
+  // Where he is looking from, for the days when that matters
+  const q = [Math.cos(-P.nod), Math.sin(-P.nod)]; const n = T(1, 54.4);
+  const eyes = [OX + n[0] + (17 * q[0] - 34 * q[1] - 6) * 0.236, OY - n[1] - (17 * q[1] + 34 * q[0] + 20) * 0.236];
+  return { img: f, pts: { muzzle, head: [OX + T(4, 64)[0], OY - T(4, 64)[1]], ...(P.stare && { eyes }) } };
 }
 
 // ------------------------------------------------------------------ legs
-function leg(f, h, foot, toe, far, suit, wear, tall) {
+const thick = (prof, k) => (k === 1 ? prof : prof.map(([t, a, b]) => [t, a * k, b * k]));
+function leg(f, h, foot, toe, far, suit, wear, tall, bulk) {
   const { mid, end } = reach(h, [foot[0], foot[1] + 8], THIGH * tall, SHIN * tall, 1);
   const k = suit ? (far ? SUITF : SUIT) : far ? SLACKF : SLACK;
   shoe(f, end, toe, far, suit);
   // Full at the top, a clean knee, a slim calf, the hem breaking once on the shoe
-  const L = new Limb(h, mid, [end[0], end[1] - 2], suit
+  const L = new Limb(h, mid, [end[0], end[1] - 2], thick(suit
     ? [[0, 8.6, 8.8], [0.2, 8.2, 8.2], [0.5, 6.4, 6.3], [0.68, 6.4, 5.8], [0.93, 5.5, 5.4], [1, 5.9, 5.8]]
-    : [[0, 8.6, 9], [0.18, 8.2, 8.6], [0.5, 6, 6.1], [0.66, 6.3, 5.4], [0.92, 4.6, 4.5], [1, 5.1, 5.1]]);
+    : [[0, 8.6, 9], [0.18, 8.2, 8.6], [0.5, 6, 6.1], [0.66, 6.3, 5.4], [0.92, 4.6, 4.5], [1, 5.1, 5.1]], bulk));
   const m = f.flat(L.strip(-1, 1), k[2]);
   const wob = (a, b, q) => (t) => a + b * Math.sin(t * q) + (Math.abs(t - 0.5) < 0.05 ? 0.12 : 0);
   f.flat(L.strip(-1, wob(-0.22, 0.12, 9)), k[1], m);
@@ -126,7 +130,7 @@ function shoe(f, a, toe, far, suit) {
 // ------------------------------------------------------------------ arms
 function arm(f, sh, { mid, end }, suit, far, P) {
   const pocket = !far && P.handN === 'pocket';
-  const k = suit ? (far ? SUITF : SUIT) : far ? FAR : HENLEY;
+  const k = P.sleeves ? P.sleeves[far ? 1 : 0] : suit ? (far ? SUITF : SUIT) : far ? FAR : HENLEY;
   const v = [end[0] - mid[0], end[1] - mid[1]];
   const l = Math.hypot(...v) || 1;
   const u = [v[0] / l, v[1] / l];
@@ -140,11 +144,11 @@ function arm(f, sh, { mid, end }, suit, far, P) {
     f.flat(S.strip(0.5, 0.86, 0.7, 0.92), SKIN[far ? 3 : 4], q);
   }
   // Deltoid, biceps, a taper to the wrist
-  const L = new Limb(sh, mid, E(-1.4, 0), suit
+  const L = new Limb(sh, mid, E(-1.4, 0), thick(suit
     ? [[0, 7.2, 6.8], [0.16, 7.4, 6.8], [0.5, 5.6, 5.4], [0.66, 5.6, 5.2], [1, 4.4, 4.3]]
-    : [[0, 6.5, 6.3], [0.16, 6.8, 6.5], [0.34, 5.9, 6.2], [0.5, 5, 5.2], [0.62, 5.9, 5.5], [0.72, 5.6, 5.3], [0.76, 5.1, 4.9], [1, 4, 4]]);
+    : [[0, 6.5, 6.3], [0.16, 6.8, 6.5], [0.34, 5.9, 6.2], [0.5, 5, 5.2], [0.62, 5.9, 5.5], [0.72, 5.6, 5.3], [0.76, 5.1, 4.9], [1, 4, 4]], P.bulk));
   const cap = [];
-  for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2; cap.push([sh[0] + Math.cos(a) * 6.8, sh[1] + Math.sin(a) * 6.6]); }
+  for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2; cap.push([sh[0] + Math.cos(a) * 6.8 * P.bulk, sh[1] + Math.sin(a) * 6.6 * P.bulk]); }
   const t1 = suit ? 1 : 0.76;
   const m = f.mask(L.strip(-1, 1, 0, t1));
   f.mask(cap).forEach((b, i) => { if (b) m[i] = 1; });

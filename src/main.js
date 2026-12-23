@@ -5,6 +5,7 @@ import { setFont, text } from './core/text.js';
 import { readInput, hit, onFirstGesture, device, releaseAll, script, held } from './core/input.js';
 import { setFxSheet, setWriter } from './core/fx.js';
 import { startAudio, sfx, play, muffle, audioState } from './core/audio.js';
+import { listen, settle, record, toggle, count, cheat, CHEATS } from './game/cheats.js';
 import { options, strain } from './core/options.js';
 import { $, showCard, showEnd, showOptions, showWork, showPad, sheetOpen, toggleMute } from './core/dom.js';
 import { World } from './game/world.js';
@@ -77,10 +78,20 @@ async function toTitle() {
   night ??= await loadIntro();
   busy(false);
   pages = 0;
-  setMode(new Title(shared, night));
-  if (device.kind !== 'touch') $('play').focus({ preventScroll: true });
+  setMode(new Title(shared, night, { gate: !greeted }));
+  if (greeted) greet();
 }
-function toIntro() { setMode(new Intro(shared, night, () => startLevel(0))); }
+/** The first touch opens the sound, so the first screen waits for it: hello, then music, then the menu. */
+let greeted = false;
+function greet() {
+  greeted = true;
+  startAudio();
+  if (!mode?.title) return;
+  mode.open();
+  // A beat later, so the key that said hello does not also press START
+  setTimeout(() => { if (!mode?.title) return; $('title').hidden = false; if (device.kind !== 'touch') $('play').focus({ preventScroll: true }); }, 220);
+}
+function toIntro() { record.used = count() > 0; Object.assign(totals, { kills: 0, falls: 0, time: 0 }); setMode(new Intro(shared, night, () => startLevel(0))); }
 
 function finish(w) {
   pages += w.stats.pages;
@@ -96,18 +107,20 @@ async function toOutro({ straight = false } = {}) {
   busy(true);
   const art = await loadOutro();
   busy(false);
-  setMode(new Outro(shared, art, () => showEnd(straight ? null : { pages, ...totals }, () => { cam.fade = 0; toTitle(); }), { straight }));
+  setMode(new Outro(shared, art, () => showEnd(straight ? null : { pages, ...totals, helped: record.used }, () => { cam.fade = 0; toTitle(); }), { straight }));
 }
 
 // ------------------------------------------------------------------ shell
 function setMode(m) {
+  settle();
   mode = m;
   releaseAll();
   cam.zoom = cam.tz = 1;
   if (!m.title && !m.skip) cam.fx = null;
-  $('title').hidden = !m.title;
+  $('title').hidden = !m.title || m.gate;
   $('skip').hidden = !m.skip;
-  $('bpause').hidden = $('bmute').hidden = !m.playing;
+  $('bpause').hidden = !m.playing;
+  $('bmute').hidden = !m.playing && !m.title;
   showPad(m.playing);
 }
 
@@ -141,6 +154,7 @@ let acc = 0;
 const timing = { frame: 0, worst: 0, n: 0 };
 function step() {
   readInput();
+  listen();
   if (hit.mute) toggleMute();
   if (hit.pause) pause();
   if (mode.skip && (hit.pause || (hit.ok && !mode.asks)) && mode.t > 0.6) { mode.finish(); return; }
@@ -189,7 +203,7 @@ async function boot() {
   screen.orientation?.addEventListener?.('change', () => setTimeout(layout, 100));
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   $('bpause').onclick = (e) => { e.currentTarget.blur(); pause(); };
-  onFirstGesture(() => startAudio());
+  onFirstGesture(greet);
   const bar = setInterval(() => $('load').firstElementChild.style.setProperty('--p', `${(100 * progress.done) / Math.max(1, progress.total)}%`), 80);
   shared = await loadShared();
   $('play').onclick = () => { startAudio(); sfx('ui'); toIntro(); };
@@ -212,5 +226,5 @@ window.__game = {
   get mode() { return mode; }, get world() { return mode?.world; }, cam, view, timing, options, strain, script, held, audioState, device,
   manual(on) { manual = on; acc = 0; last = performance.now(); },
   step(n = 1) { for (let i = 0; i < n; i++) step(); render(); },
-  tick: step, render, startLevel, showWork, sfx, toIntro, toTitle, toOutro, finish,
+  tick: step, render, startLevel, showWork, sfx, toggle, cheat, CHEATS, toIntro, toTitle, toOutro, finish,
 };

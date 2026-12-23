@@ -21,7 +21,6 @@ addEventListener('keydown', (e) => {
   e.preventDefault();
   device.kind = 'keys';
   if (!e.repeat) { src.key[b] = true; queued.add(b); }
-  gesture();
 });
 addEventListener('keyup', (e) => { const b = KEYS[e.code]; if (b) src.key[b] = false; });
 // Left mouse button shoots, anywhere on the picture that is not a button
@@ -34,7 +33,8 @@ addEventListener('pointerdown', (e) => {
 });
 addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse' && e.button === 0) src.mouse = {}; });
 addEventListener('blur', () => { src.key = {}; src.mouse = {}; src.touch = {}; });
-addEventListener('pointerdown', gesture);
+// Any key at all counts as saying hello, not only the ones the game uses
+for (const t of ['pointerdown', 'keydown', 'touchend']) addEventListener(t, (e) => { if (!['Escape', 'Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) gesture(); });
 
 export function touch(b, on) { if (on && !src.touch[b]) queued.add(b); src.touch[b] = on; }
 export function script(b, on) { if (on && !src.script[b]) queued.add(b); src.script[b] = on; }

@@ -3,6 +3,12 @@ import { sparks, light, boom, ring } from '../core/fx.js';
 import { cam, glow, view, VH } from '../core/view.js';
 import { sfx } from '../core/audio.js';
 import { overlap, clamp } from '../core/util.js';
+import { device } from '../core/input.js';
+import { options } from '../core/options.js';
+import { cheat, halt } from './cheats.js';
+
+/** How much faster their fire travels than it was first written. */
+const PACE = 1.06;
 
 export const WEAPONS = {
   draft: { name: 'DRAFT', rate: 0.115, speed: 1050, dmg: 1, c: '#7cf5d8', len: 24, kick: 1.2, sound: 'shot' },
@@ -23,6 +29,30 @@ export function fire(world, key, x, y, a) {
   }
   light(x, y, 74, w.c, 0.09);
   sfx(w.sound);
+}
+
+/** Bend a shot a few degrees toward something it was nearly going to hit. More help on touch. */
+export function target(world, x, y, a, far = 820, wide = 0) {
+  const cone = wide || (device.kind === 'touch' ? 0.46 : options.story ? 0.36 : 0.24);
+  let best = null;
+  let score = 1;
+  for (const f of world.foes) {
+    if (f.dead || f.ghost) continue;
+    const boxes = f.hurtboxes ? f.hurtboxes().filter((b) => !b.armour) : [f.box()];
+    for (const b of boxes) {
+      const cx = b.x + b.w / 2;
+      const cy = b.y + b.h / 2;
+      const d = Math.hypot(cx - x, cy - y);
+      if (d > far || d < 30) continue;
+      let q = Math.atan2(cy - y, cx - x) - a;
+      while (q > Math.PI) q -= Math.PI * 2;
+      while (q < -Math.PI) q += Math.PI * 2;
+      // Low things on the ground get more help: nobody should have to kneel to hit a ball
+      const k = Math.abs(q) / (f.low ? 0.62 : cone);
+      if (k < score) { score = k; best = a + q; }
+    }
+  }
+  return best;
 }
 
 export function updateShots(world, dt) {
@@ -48,7 +78,7 @@ export function updateShots(world, dt) {
       const hb = f.hurtboxes?.().find((b) => overlap(near, b)) ?? (f.hurtboxes ? null : overlap(near, f.box()) && f.box());
       if (!hb) continue;
       if (hb.armour) { sparks(s.x, s.y, 3, { c: '#cfd8e8' }); sfx('clink'); gone = true; break; }
-      f.hurt(s.w.dmg, s, world);
+      f.hurt(s.w.dmg * cheat.blow, s, world);
       world.stats.hits++;
       sparks(clamp(s.x, hb.x, hb.x + hb.w), s.y, 4, { c: s.w.c, v: 220 });
       if (s.hits) s.hits.add(f); else gone = true;
@@ -82,7 +112,7 @@ export function blast(world, x, y, r, dmg) {
   ring(x, y, r, '#ffd9a0');
   sfx('boom');
   const box = { x: x - r, y: y - r, w: r * 2, h: r * 2 };
-  for (const f of world.foes) if (!f.dead && !f.ghost && (f.hurtboxes ? f.hurtboxes().some((b) => !b.armour && overlap(box, b)) : overlap(box, f.box()))) f.hurt(dmg, { x, y, vx: 0 }, world);
+  for (const f of world.foes) if (!f.dead && !f.ghost && (f.hurtboxes ? f.hurtboxes().some((b) => !b.armour && overlap(box, b)) : overlap(box, f.box()))) f.hurt(dmg * cheat.blow, { x, y, vx: 0 }, world);
   for (const p of world.props) if (!p.gone && p.hp && overlap(box, p)) p.hit(dmg, world);
 }
 
@@ -106,7 +136,7 @@ export function drawShots(g, world) {
 
 /** Enemy fire: slow, bright, always the same warm red so it reads at a glance. */
 export function foeShot(world, x, y, a, { v = 215, r = 7, c = '#ff4a5a', kind = 'orb', grav = 0, life = 5 } = {}) {
-  world.danger.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r, c, kind, grav, life, t: 0 });
+  world.danger.push({ x, y, vx: Math.cos(a) * v * PACE, vy: Math.sin(a) * v * PACE, r, c, kind, grav, life, t: 0 });
 }
 
 export function updateDanger(world, dt) {
@@ -116,11 +146,12 @@ export function updateDanger(world, dt) {
     const d = danger[i];
     d.t += dt;
     d.life -= dt;
+    const waits = halt(d, player, dt);
     d.vy += d.grav * dt;
     d.x += d.vx * dt;
     d.y += d.vy * dt;
     const r = d.r * 0.5;
-    if (overlap({ x: d.x - r, y: d.y - r, w: r * 2, h: r * 2 }, pb)) { if (player.hurt(world, d.x)) { danger.splice(i, 1); sparks(d.x, d.y, 8, { c: d.c }); } continue; }
+    if (!waits && overlap({ x: d.x - r, y: d.y - r, w: r * 2, h: r * 2 }, pb)) { if (player.hurt(world, d.x)) { danger.splice(i, 1); sparks(d.x, d.y, 8, { c: d.c }); } continue; }
     if (d.life <= 0 || d.x < cam.x - 90 || d.x > cam.x + view.w + 90 || d.y > world.floor || d.y < cam.y - 200) { if (d.y > world.floor) sparks(d.x, world.floor, 3, { c: d.c, v: 120 }); danger.splice(i, 1); }
   }
 }

@@ -1,4 +1,4 @@
-// The big ones. Duels, prophets, things that look over walls. Same contract as the other cameo files:
+// The big ones. Monarchs, prophets, things that look over walls. Same contract as the other cameo files:
 // each entry returns { layer, p, life, draw(g, t, dx, state) }.
 import { cam, view, glow } from '../core/view.js';
 import { rand, clamp, ease, lerp, TAU } from '../core/util.js';
@@ -6,14 +6,13 @@ import { sfx } from '../core/audio.js';
 import { options } from '../core/options.js';
 import { flash } from './director.js';
 
-const horizon = () => 500 - cam.y;
+export const horizon = () => 500 - cam.y;
 const W = () => view.w;
-const quake = (n) => { cam.shake = Math.max(cam.shake, n * options.shake); };
-const once = (c, key, when, act) => { if (when && !c[key]) { c[key] = 1; act(); } };
-const STONES = ['#ff5a4a', '#ffa03a', '#ffe86a', '#5af08a', '#5ab8ff', '#d07aff'];
+export const quake = (n) => { cam.shake = Math.max(cam.shake, n * options.shake); };
+export const once = (c, key, when, act) => { if (when && !c[key]) { c[key] = 1; act(); } };
 
 /** A roof for people who do their arguing on roofs. */
-function roof(g, x, y, w, c = '#141730', lit = '#3a3f6a') {
+export function roof(g, x, y, w, c = '#141730', lit = '#3a3f6a') {
   g.fillStyle = c; g.fillRect(Math.round(x - w / 2), Math.round(y), w, 220);
   g.fillStyle = lit; g.fillRect(Math.round(x - w / 2), Math.round(y), w, 2);
   g.fillStyle = '#0d1024'; g.fillRect(Math.round(x - w / 2 - 6), Math.round(y + 2), w + 12, 7);
@@ -21,52 +20,6 @@ function roof(g, x, y, w, c = '#141730', lit = '#3a3f6a') {
 }
 
 export const GRAND = {
-  // One man, one shield, one extremely well-funded opponent. He can do this all day
-  duel: (d) => {
-    const x0 = d.spot();
-    return { layer: 2, p: 0.26, life: 13.5, draw(g, t, dx, c) {
-      const up = ease(t / 1.4) * (1 - ease((t - 12.3) / 1.2));
-      const y = horizon() - 128 + (1 - up) * 420;
-      const x = x0 + dx;
-      roof(g, x + 10, y, 460);
-      const thrown = t > 2.6 && t < 4.8;
-      const blast = t > 5.6 && t < 8.6;
-      const leap = clamp((t - 9.2) / 1.5);
-      const snap = t > 11;
-      const a = thrown ? 'duel_b' : blast || t < 1.6 ? 'duel_c' : leap > 0 && leap < 1 ? 'duel_b' : 'duel_a';
-      const hx = x - 128 + (blast ? -clamp((t - 5.6) / 3) * 26 : 0) + leap * 118 - (leap >= 1 ? 40 : 0);
-      const hy = y - Math.sin(leap * Math.PI) * 96;
-      const b = snap ? 'titanid_c' : blast ? 'titanid_b' : 'titanid_a';
-      const hit = (t > 3.6 && t < 3.8) || (leap >= 0.98 && leap < 1 + 0.01 && t < 10.9);
-      d.grand.draw(g, b, x + 130 + (hit ? 6 : 0), y, { flip: true });
-      d.grand.draw(g, a, hx, hy);
-      if (thrown) {
-        const u = (t - 2.6) / 2.2; const q = u < 0.45 ? u / 0.45 : 1 - (u - 0.45) / 0.55;
-        const sx = lerp(x - 90, x + 96, q); const sy = y - 116 - Math.sin(u * Math.PI) * (u < 0.45 ? 12 : 52);
-        for (let i = 3; i >= 0; i--) d.grand.draw(g, 'disc', sx - (u < 0.45 ? i * 13 : -i * 9), sy, { alpha: i ? 0.22 / i : 1 });
-        once(c, 'k', u > 0.44, () => { sfx('clink'); quake(2); flash(0.14, '#ffe0b0'); });
-        if (u > 0.42 && u < 0.6) glow(g, x + 96, y - 122, 110, '#ffe0a0', 0.9);
-      }
-      if (blast) {
-        const k = clamp((t - 6) * 5) * clamp((8.4 - t) * 5);
-        const x1 = x + 26; const y1 = y - 162; const x2 = hx + 34; const y2 = y - 150;
-        if (k > 0) {
-          for (const [w, col] of [[26, `rgba(170,70,255,${0.3 * k})`], [13, `rgba(214,130,255,${0.8 * k})`], [5, '#fff']]) { g.strokeStyle = col; g.lineWidth = w + Math.sin(t * 60) * 3; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
-          for (let i = 0; i < 7; i++) { const a2 = -2.5 + i * 0.72 + Math.sin(t * 40 + i) * 0.1; g.strokeStyle = '#e8c0ff'; g.lineWidth = 2; g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 + Math.cos(a2) * (30 + (i * 17) % 30) * -1, y2 + Math.sin(a2) * 44); g.stroke(); }
-          glow(g, x2, y2, 130, '#d08aff', k); glow(g, x1, y1, 80, '#b05aff', k);
-          once(c, 'z', true, () => { sfx('laser'); quake(4); flash(0.24, '#d8a0ff'); });
-        }
-      }
-      once(c, 'h', leap >= 0.96, () => { sfx('boom'); quake(4); flash(0.2, '#fff0d0'); });
-      if (leap > 0.9 && t < 11) glow(g, x + 90, y - 150, 130, '#ffe8c0', clamp((11 - t) * 2));
-      const stones = snap ? 1 : 0.4 + 0.2 * Math.sin(t * 4);
-      const fist = snap ? [x + 130 - 44, y - 268] : blast ? [x + 20, y - 168] : [x + 66, y - 198];
-      STONES.forEach((s, i) => glow(g, fist[0] + Math.cos(i * 1.05 + t) * 5, fist[1] + Math.sin(i * 1.05 + t) * 5, snap ? 34 : 13, s, stones * 0.7));
-      once(c, 's', t > 11.6, () => { flash(0.6, '#fff'); sfx('thunder'); });
-      if (t > 11.6) for (let i = 0; i < 40; i++) { const q = (t - 11.6) * (40 + (i * 13) % 50); g.globalAlpha = clamp(1.4 - (t - 11.6)); g.fillStyle = i % 3 ? '#6a5a7a' : '#c8a878'; g.fillRect(Math.round(x + 130 - 40 + (i * 29) % 80 + q), Math.round(y - 20 - (i * 47) % 220 - q * 0.4), 3, 3); }
-      g.globalAlpha = 1;
-    } };
-  },
   // Rules a small country, holds several doctorates, has never once been thanked
   regent: (d) => {
     const x0 = d.spot(); const y0 = rand(250, 290);

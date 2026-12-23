@@ -66,6 +66,19 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #sheet .set { display: grid; grid-template-columns: 1fr auto; gap: 4px 26px; margin: 0 0 14px; align-items: center; }
 #sheet .set button { min-width: 84px; min-height: 44px; text-align: right; color: var(--gold); font-size: 17px; }
 #sheet .set span { font-size: 17px; }
+#sheet button { touch-action: pan-y; }
+#sheet .cheats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 8px; margin: 0 0 6px; }
+#sheet:has(.cheats) { background: rgba(5,6,11,.93); }
+#sheet > div:has(.cheats) { width: min(980px, 100%); }
+#sheet .cheats button { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; align-content: start; text-align: left; padding: 10px 14px; min-height: 60px; background: rgba(244,239,226,.06); box-shadow: inset 3px 0 0 rgba(244,239,226,.18); }
+#sheet .cheats button:hover { background: rgba(244,239,226,.12); }
+#sheet .cheats b { font-weight: 400; font-size: 18px; color: #fff; }
+#sheet .cheats i { font-style: normal; font-size: 16px; color: var(--dim); }
+#sheet .cheats span { grid-column: 1 / -1; font-size: 15px; line-height: 1.35; color: #c4bfd0; }
+#sheet .cheats kbd { grid-column: 1 / -1; font: inherit; font-size: 13px; letter-spacing: .06em; color: var(--dim); }
+#sheet .cheats .lit { background: rgba(240,184,60,.16); box-shadow: inset 3px 0 0 var(--gold); }
+#sheet .cheats .lit i { color: var(--gold); }
+#sheet .btn:disabled { opacity: .35; cursor: default; }
 #sheet .work { display: grid; gap: 18px; margin-bottom: 14px; }
 #sheet .work h3 { font-weight: 400; margin: 0 0 2px; font-size: 20px; color: #fff; }
 #sheet .work p { margin: 0; font-size: 16px; }

@@ -244,10 +244,10 @@ export default {
   checkpoints: [170, 1450, 2750, 4050, 5150],
   layers: [{ src: 'sky', p: 0.03 }, { src: 'far', p: 0.1 }, { src: 'near', p: 0.26, glows: true }, { src: 'street', p: 0.82, glows: true }],
   vistas: { period: 3400, p: 0.82, list: [[340, 1100], [1740, 2060], [2660, 3140]] },
-  cameos: ['prophet', 'wormriders', 'forest', 'riders', 'duel', 'cycle', 'leviathan', 'knight', 'dogfight', 'convoy', 'moths', 'camels', 'booth', 'meteors', 'portal', 'incursion', 'saucer', 'timecar', 'code'],
+  cameos: ['prophet', 'slab', 'wormriders', 'errand', 'kaiju', 'forest', 'exit', 'uphill', 'van', 'riders', 'cycle', 'leviathan', 'knight', 'dogfight', 'convoy', 'moths', 'camels', 'booth', 'meteors', 'portal', 'incursion', 'saucer', 'timecar', 'code'],
   crowd: { layer: 3, y: 503, list: [
     [290, 'noor', 2, 0.6], [400, 'stranger', 2, 0.5], [560, 'straw', 2, 2], [690, 'astro', 2, 0.7, true], [790, 'maya', 2, 0.6], [890, 'uncle', 2, 0.5], [1060, 'cat', 2, 0.8, true], [1180, 'chemist', 2, 0.6], [1310, 'bag', 2, 3, true], [1430, 'rhea', 2, 0.6], [1540, 'twin3', 2, 1.1], [1620, 'twin1', 2, 1.1, true], [1750, 'turban', 4, 6],
-    [1870, 'tux', 2, 0.4], [1990, 'rocker', 4, 7], [2110, 'pink', 2, 1, true], [2180, 'guest', 4, 4.2, true], [2320, 'sword', 2, 0.5], [2420, 'marine', 2, 0.8], [2530, 'tara', 2, 0.5, true], [2640, 'sleuth', 2, 0.6, true], [2730, 'chef', 2, 1.4], [2830, 'rider', 2, 2], [2950, 'noor', 2, 0.5, true], [3060, 'sheet', 2, 2, true], [3180, 'sweet', 2, 0.5], [3290, 'guest', 4, 4]] },
+    [1870, 'tux', 2, 0.4], [1990, 'rocker', 4, 7], [2110, 'pink', 2, 1, true], [2180, 'guest', 4, 4.2, true], [2250, 'zara', 4, 1], [2320, 'sword', 2, 0.5], [2420, 'marine', 2, 0.8], [2530, 'tara', 2, 0.5, true], [2640, 'sleuth', 2, 0.6, true], [2730, 'chef', 2, 1.4], [2830, 'rider', 2, 2], [2950, 'noor', 2, 0.5, true], [3060, 'sheet', 2, 2, true], [3180, 'sweet', 2, 0.5], [3290, 'guest', 4, 4], [3400, 'leela', 4, 0.9, true]] },
   skins: { gunner: 'raider', flyer: 'badge', roller: 'tumble', turret: 'cactus' },
   plain: ['flyer'],
   Boss: Install,
@@ -308,7 +308,7 @@ export default {
     g.globalCompositeOperation = 'lighter'; g.fillStyle = k; g.fillRect(0, 0, view.w, VH); g.globalCompositeOperation = 'source-over';
   },
   card: {
-    kicker: 'NOVEMBER 2026  /  SEEDR, THE SECOND PIVOT',
+    kicker: 'NOVEMBER 2026  /  THE LAST STEP',
     title: 'Seven months of Android. Then one link.',
     text: 'Seedr was an Android app first. People wanted it, and stopped at the download. Distribution is a product decision, so I rebuilt it for the web.',
     was: ['Download', 'Install', 'Sign up', 'Your card'],

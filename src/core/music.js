@@ -80,6 +80,7 @@ export class Band {
     for (const d of this.taps) d.delayTime.setValueAtTime(this.len * 3, t);
     this.wet.gain.setTargetAtTime(s.room, t, 0.2);
     this.form = s.form; this.at = 0; this.n = 0;
+    this.turn = !!s.crash;
   }
   /** Close a door on the music, or open it again. */
   muffle(on, t) { this.veil.frequency.cancelScheduledValues(t); this.veil.frequency.setTargetAtTime(on ? 420 : 19000, t, on ? 0.12 : 0.25); }

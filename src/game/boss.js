@@ -7,6 +7,7 @@ import { setIntensity } from '../core/audio.js';
 export class Boss {
   constructor(world, o) {
     Object.assign(this, { boss: true, world, t: 0, white: 0, y: world.floor, entering: true, et: 0, n: 0, dead: 0, dir: -1, h: 300, w: 200, ...o });
+    this.hp = Math.round(this.hp * 1.05);
     this.max = this.hp;
     this.atlas = world.art.boss;
     this.hideBar = true;
@@ -16,7 +17,7 @@ export class Boss {
 
   *wait(s) { while (s > 0) s -= yield; }
   /** The gap between moves is where the player gets to be good at this. */
-  *breathe() { yield* this.wait(this.rage ? 0.7 : 1.1); }
+  *breathe() { yield* this.wait(this.rage ? 0.65 : 1.02); }
   get rage() { return this.hp < this.max * 0.5; }
   box() { return this.body(); }
   hurtboxes() { return [this.body()]; }

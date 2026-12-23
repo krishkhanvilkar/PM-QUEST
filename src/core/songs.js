@@ -9,6 +9,16 @@ const HOME = 'C5:4 G5:6 F5:2 E5:4 | D5:8 B4:4 C5:4 | A4:4 E5:6 D5:2 C5:4 | B4:8 
 const FAR = 'D4:4 A4:6 G4:2 F#4:4 | Eb4:8 C4:4 D4:4 | G4:4 D5:6 C5:2 Bb4:4 | A4:8 F#4:4 D4:4 | D4:4 A4:6 Bb4:2 A4:4 | G4:4 F#4:4 A4:4 D5:4 | C5:6 Bb4:2 G4:4 Eb4:4 | D4:14 -:2';
 
 export const SONGS = {
+  // The first thing anyone hears. Someone is walking towards you and is in no hurry about it
+  title: {
+    bpm: 104, mix: 0.9, swing: 0.08, room: 0.46, form: ['in', 'hook', 'theme', 'low', 'big', 'hook'], sections: {
+      in: { chords: 'Am Am F E7', pad: ['strings', 0.04], choir: 0.02, bass: { p: 'x..x..x...x.x...', v: 0.3, len: 1.8 }, stab: { p: 'X...............', v: 0.05 }, drums: { taiko: 'X.....x.....x.xx', kick: 'x.........x.....', snap: '....x.......x...', hat: 'o.x.o.x.o.x.o.x.' } },
+      hook: { chords: 'Am Am F G Am Am F E7', pad: ['warm', 0.036], bass: { p: 'x..x..x.^.x.x.5.', v: 0.3, len: 1.8 }, stab: { p: '......X.........', v: 0.04 }, arp: { p: '..2...3...4...3.', on: 'keys', v: 0.06, up: 12 }, lead: { m: 'A4:3 C5:3 E5:2 D5:2 C5:2 A4:4 | -:4 E5:3 D5:3 C5:2 A4:4 | A4:3 C5:3 F5:2 E5:2 C5:2 A4:4 | B4:3 D5:3 B4:2 G4:8 | A4:3 C5:3 E5:2 D5:2 C5:2 A4:4 | -:4 E5:3 G5:3 E5:2 C5:4 | F5:3 E5:3 C5:2 A4:4 C5:4 | B4:6 G#4:2 E4:4 -:4', on: 'wire', v: 0.27 }, drums: { kick: 'x.....x...x.....', snap: '....x.......x...', clap: '............o...', hat: 'x.o.x.oox.o.x.oo', taiko: 'x.............x.' } },
+      theme: { chords: 'Am G F E7 Am G F Am', pad: ['strings', 0.044], choir: 0.022, bass: { p: 'x..x..x.x..x..^.', v: 0.3, len: 1.8 }, arp: { p: '0.2.1.3.2.1.3.2.', on: 'pluck', v: 0.03, up: 12 }, lead: { m: THEME, on: 'horn', v: 0.095 }, drums: { kick: 'x...x...x...x...', snare: '....x.......x..o', snap: '....x.......x...', hat: 'o.x.o.x.o.x.o.x.', taiko: 'x.....x.x.......' } },
+      low: { chords: 'F G Am Am', soft: true, pad: ['choir', 0.034], bass: { p: 'x...............', v: 0.3, len: 13 }, lead: { m: 'A4:4 C5:6 B4:2 A4:4 | B4:8 D5:4 G4:4 | A4:14 -:2 | -:16', on: 'keys', v: 0.22 }, drums: { snap: '....x.......x...', taiko: 'o.......o.....oo' }, rise: true },
+      big: { chords: 'Am G F E7 Am G F Am', pad: ['strings', 0.05], choir: 0.032, bass: { p: 'xx.xx.x^xx.xx.x^', v: 0.29 }, stab: { p: 'X.....X.....X...', v: 0.05 }, arp: { p: '0213021302130214', on: 'pluck', v: 0.034, up: 24 }, lead: { m: THEME, on: 'horn', v: 0.095, also: ['wire', 0.24, 12] }, drums: { kick: 'x..xx...x..xx.x.', snare: '....X.......X..x', clap: '....x.......x...', hat: 'oxxooxxooxxooxxo', open: '..............x.', taiko: 'X..x..x.X..x.xxx' } },
+    },
+  },
   // Heels on a platform. Upright bass, brushed drums, a horn that has seen things
   night: {
     bpm: 86, mix: 1.2, swing: 0.16, room: 0.5, form: ['a', 'theme', 'b', 'theme'], sections: {
@@ -51,6 +61,20 @@ export const SONGS = {
       low: { chords: 'D5 Cm D5 D5', soft: true, pad: ['choir', 0.034], bass: { p: 'x...............', v: 0.3, len: 13 }, lead: { m: FAR.split(' | ').slice(0, 2).join(' | ') + ' | D4:14 -:2 | -:16', on: 'keys', v: 0.22 }, drums: { ge: 'x.......x.......', te: '..o..o....o..o..' }, rise: true },
       big: { chords: 'D Cm Gm D D D Cm D', pad: ['strings', 0.048], choir: 0.03, bass: { p: 'x.xx.xx.x.xx.x5.', v: 0.29 }, arp: { p: '0121012101210123', on: 'pluck', v: 0.03, up: 24 }, lead: { m: FAR, by: 12, on: 'lead', v: 0.066, also: ['wire', 0.24, 0] }, drums: { kick: 'x..x..x.x..x..x.', taiko: 'X..x..x.X..x.xx.', clap: '....x.......x...', na: 'x.xxx.xxx.xxx.xx', open: '......x.......x.' } },
       storm: { chords: 'D D Eb Eb D D Cm D', pad: ['strings', 0.036], choir: 0.024, bass: { p: 'xx.xx.xxxx.xx.xx', v: 0.29 }, stab: { p: 'X.....X.....X...', v: 0.052 }, arp: { p: '0120120120120121', on: 'pluck', v: 0.034, up: 12 }, lead: { m: 'D5:4 Eb5:2 D5:2 A4:8 | D5:4 Eb5:2 F#5:2 A5:8 | G5:4 Bb5:2 G5:2 Eb5:8 | G5:4 F5:2 Eb5:2 Bb4:8 | A4:4 D5:4 F#5:8 | A5:4 G5:2 F#5:2 D5:8 | Eb5:4 D5:2 C5:2 G4:8 | F#4:4 A4:4 D5:8', on: 'lead', v: 0.06 }, drums: { kick: 'x..x..xxx..x..x.', taiko: 'X.x.X.xxX.x.X.xx', snare: '....X.......X..x', na: 'xxx.xxx.xxx.xxxx', hat: 'xoxoxoxoxoxoxoxo' } },
+    },
+  },
+  // Sand, a lift with no building, nobody shooting. It has all been worth it, but it does not say so yet
+  dawn: {
+    bpm: 74, mix: 1.15, swing: 0.1, room: 0.62, form: ['a', 'b'], sections: {
+      a: { chords: 'Am9 Fmaj7 Cadd9 G', soft: true, pad: ['warm', 0.05], choir: 0.016, bass: { p: 'x...............', v: 0.3, len: 14 }, arp: { p: '0...2...1...3...', on: 'keys', v: 0.11, up: 12 }, lead: { m: 'E5:10 D5:2 C5:4 | A4:14 -:2 | G4:4 C5:4 E5:8 | D5:14 -:2', on: 'wire', v: 0.27 }, drums: { taiko: 'o..o............' } },
+      b: { chords: 'Fmaj7 G Am9 E7sus4', soft: true, pad: ['strings', 0.044], choir: 0.024, bass: { p: 'x...............', v: 0.3, len: 14 }, arp: { p: '0.2.1.3.2.4.3.1.', on: 'keys', v: 0.085, up: 12 }, lead: { m: 'A4:4 E5:6 D5:2 C5:4 | B4:8 D5:4 G5:4 | E5:14 -:2 | B4:6 D5:2 E5:8', on: 'horn', v: 0.075, also: ['wire', 0.14, 0] }, drums: { taiko: 'o..o......o.....', snap: '............o...' } },
+    },
+  },
+  // The jacket. Four bars to put it on, then the floor goes, and the key goes with it
+  suit: {
+    bpm: 90, mix: 0.8, room: 0.52, crash: true, form: ['swing', 'up'], sections: {
+      swing: { chords: 'Am G F G', pad: ['strings', 0.052], choir: 0.034, bass: { p: 'x..x..x.x..x..^.', v: 0.31, len: 1.8 }, stab: { p: 'X.........X.....', v: 0.06 }, arp: { p: '0213021302130214', on: 'pluck', v: 0.03, up: 12 }, lead: { m: 'A4:4 E5:6 D5:2 C5:4 | B4:6 D5:2 G5:8 | A5:6 G5:2 E5:4 C5:4 | D5:6 E5:2 G5:4 B5:4', on: 'horn', v: 0.098, also: ['wire', 0.22, 12] }, drums: { kick: 'x.....x.x.......', taiko: 'X..x..x.x..x.xxx', snare: '....x.......x...', snap: '....X.......X...', hat: 'o.x.o.x.o.x.o.xo' }, rise: true },
+      up: { chords: 'Cadd9 G Am F Cadd9 G Fmaj7 G', pad: ['strings', 0.05], choir: 0.036, bass: { p: 'x.....x.x...5.^.', v: 0.31, len: 2.4 }, arp: { p: '0213243102132431', on: 'pluck', v: 0.03, up: 12 }, lead: { m: 'C5:4 G5:6 F5:2 E5:4 | D5:6 E5:2 G5:8 | A5:6 G5:2 E5:4 C5:4 | D5:4 F5:4 A5:8 | C6:6 B5:2 G5:8 | D5:4 G5:4 B5:8 | A5:6 G5:2 F5:4 E5:4 | D5:14 -:2', by: -12, on: 'horn', v: 0.098, also: ['wire', 0.2, 12] }, drums: { kick: 'x...x...x...x...', taiko: 'x.....x.....x.x.', clap: '....x.......x...', snap: '....x.......x...', ride: 'x...x...x...x...', hat: '..x...x...x...x.' } },
     },
   },
   // The same tune with the lights on

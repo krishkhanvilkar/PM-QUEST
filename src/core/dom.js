@@ -3,6 +3,7 @@ import { options, saveOptions } from './options.js';
 import { applyVolume, sfx } from './audio.js';
 import { touch, device, releaseAll } from './input.js';
 import { view } from './view.js';
+import { CHEATS, status, toggle, allOff, count, watch } from '../game/cheats.js';
 
 export const $ = (id) => document.getElementById(id);
 const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
@@ -42,7 +43,7 @@ export function closeSheet() {
 
 $('sheet').addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { e.stopPropagation(); closeSheet(); return; }
-  const list = [...$('sheet').querySelectorAll('a,button')];
+  const list = [...$('sheet').querySelectorAll('a,button:not(:disabled)')];
   const i = list.indexOf(document.activeElement);
   const go = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
   if (go) { e.preventDefault(); list[(i + go + list.length) % list.length]?.focus(); }
@@ -58,8 +59,8 @@ export function showCard(card, stats, next) {
 }
 
 const P = PORTFOLIO;
-const HEAD = `<p class="k">KRISH KHANVILKAR</p><h2>I build products from first principles to live users.</h2>
-  <p>Founder and CEO of Seedr. Mumbai, happy to move for the right problem.</p>`;
+const HEAD = `<p class="k">KRISH KHANVILKAR</p><h2>I find out why it is hard, then I ship it anyway.</h2>
+  <p>So far: a 14-day sprint to production, a hospital pilot, a 25-page spec, and a startup that pivoted twice. Mumbai, happy to move for the right problem.</p>`;
 const WORK = `
   <div class="work">
     <div><h3>Seedr</h3><p>What you have shipped should open the door. Not the deck, and not the network. A discovery network for founders, builders and investors, in live closed beta. Started April 2026.</p><a href="${P}seedr" target="_blank" rel="noopener">Case study</a> &nbsp; <a href="https://seedr.space/" target="_blank" rel="noopener">seedr.space</a></div>
@@ -82,25 +83,48 @@ export function showEnd(run, again) {
     ${HEAD}<div class="row top"><a class="btn main" href="${P}" target="_blank" rel="noopener">OPEN THE PORTFOLIO</a><button class="btn" type="button" data-x>${run ? 'Play again' : 'Play from the start'}</button></div>${WORK}`, { clear: true, close: again });
   box.querySelector('[data-x]').onclick = closeSheet;
 }
-function tally({ pages, kills, falls, time }) {
-  return `<p class="stats"><span><b>${pages}/25</b> pages</span><span><b>${clock(time)}</b> on foot</span><span><b>${kills}</b> obstacles</span><span><b>${falls || 'No'}</b> ${falls === 1 ? 'fall' : 'falls'}${falls ? ', all recovered' : ''}</span></p>${pages >= 25 ? '<p class="k">ALL 25 PAGES. THE SPEC IS COMPLETE.</p>' : ''}`;
+function tally({ pages, kills, falls, time, helped }) {
+  return `<p class="stats"><span><b>${pages}/25</b> pages</span><span><b>${clock(time)}</b> on foot</span><span><b>${kills}</b> obstacles</span><span><b>${falls || 'No'}</b> ${falls === 1 ? 'fall' : 'falls'}${falls ? ', all recovered' : ''}</span></p>${helped ? '<p class="dim">With a little help from the cheats menu. No judgement.</p>' : ''}${pages >= 25 ? '<p class="k">ALL 25 PAGES. THE SPEC IS COMPLETE.</p>' : ''}`;
 }
 
 const CONTROLS = `<dl><dt>A, D</dt><dd>Move</dd><dt>W</dt><dd>Aim up</dd><dt>S</dt><dd>Crouch</dd><dt>S + A, S + D</dt><dd>Slide</dd><dt>Space</dt><dd>Jump (with S: drop down)</dd><dt>J or left click</dt><dd>Shoot</dd><dt>Esc, M</dt><dd>Pause, mute</dd></dl><p class="dim">Arrow keys and gamepads work too.</p>`;
 
-export function showOptions({ playing = false, close = null, quit = null, skip = null } = {}) {
+const THUMBS = '<p class="dim">Left thumb moves and aims. Right thumb fires, jumps and slides. He helps with the aiming.</p>';
+const LABEL = { on: ['ON', 'OFF'], once: ['READY', 'USE'] };
+
+/** Every cheat with a switch, for anyone without a keyboard or a good memory. Closing it goes back to `back`. */
+export function showCheats(back) {
+  const keys = device.kind !== 'touch';
+  const box = openSheet(`<h2>Cheats</h2><p class="dim">All of them work together. Your run still counts; it just had help.${keys ? ' Each one can also be typed at any time.' : ''}</p>
+    <div class="cheats">${CHEATS.map((q) => `<button type="button" data-id="${q.id}"${q.once ? '' : ' role="switch"'}><b>${q.name}</b><i></i><span>${q.text}</span>${keys ? `<kbd>${q.code}</kbd>` : ''}</button>`).join('')}</div>
+    <div class="row"><button class="btn main" type="button" data-x>BACK</button><button class="btn" type="button" data-off>All off</button></div>`, { close: () => { watch(null); back(); } });
+  const draw = () => {
+    for (const q of CHEATS) { const b = box.querySelector(`[data-id=${q.id}]`); if (!b) return; const lit = status(q) !== 'off'; b.classList.toggle('lit', lit); if (!q.once) b.setAttribute('aria-checked', lit); b.querySelector('i').textContent = LABEL[q.once ? 'once' : 'on'][lit ? 0 : 1]; }
+    box.querySelector('[data-off]').disabled = !count();
+  };
+  draw();
+  watch(draw);
+  for (const b of box.querySelectorAll('[data-id]')) b.onclick = () => toggle(b.dataset.id);
+  box.querySelector('[data-off]').onclick = () => { sfx('ui'); allOff(); };
+  box.querySelector('[data-x]').onclick = () => { sfx('ui'); closeSheet(); };
+}
+
+export function showOptions(how = {}) {
+  const { playing = false, close = null, quit = null, skip = null } = how;
+  const n = count();
   const rows = [['story', 'Story mode (half damage, more aim help)', () => (options.story ? 'ON' : 'OFF'), () => { options.story = !options.story; }],
     ['mute', 'Sound', () => (options.mute ? 'OFF' : 'ON'), () => { options.mute = !options.mute; }],
     ['shake', 'Screen shake', () => `${Math.round(options.shake * 100)}%`, () => { options.shake = options.shake >= 1 ? 0 : options.shake + 0.5 > 1 ? 1 : options.shake + 0.5; }],
     ['calm', 'Reduced flashes and motion', () => (options.calm ? 'ON' : 'OFF'), () => { options.calm = !options.calm; }],
     ['low', 'Lighter graphics', () => (options.low ? 'ON' : 'OFF'), () => { options.low = !options.low; }]];
-  if (device.kind === 'touch') rows.unshift(['auto', 'Fire automatically', () => (options.auto ? 'ON' : 'OFF'), () => { options.auto = !options.auto; }]);
-  const box = openSheet(`<h2>${playing ? 'Paused' : 'Options'}</h2><div class="set">${rows.map(([k, n]) => `<span id="l-${k}">${n}</span><button type="button" data-k="${k}" aria-labelledby="l-${k}"></button>`).join('')}</div>${device.kind === 'touch' ? '' : CONTROLS}
-    <div class="row"><button class="btn main" type="button" data-x>${playing ? 'RESUME' : 'DONE'}</button>${playing ? '<button class="btn" type="button" data-skip>Skip this level</button><button class="btn" type="button" data-work>The work</button><button class="btn" type="button" data-quit>Title</button>' : ''}</div>`, { close });
+  if (device.kind === 'touch') rows.unshift(['autofire', 'Automatic fire', () => (options.autofire ? 'ON' : 'OFF'), () => { options.autofire = !options.autofire; }]);
+  const box = openSheet(`<h2>${playing ? 'Paused' : 'Options'}</h2><div class="set">${rows.map(([k, n]) => `<span id="l-${k}">${n}</span><button type="button" data-k="${k}" aria-labelledby="l-${k}"></button>`).join('')}</div>${device.kind === 'touch' ? THUMBS : CONTROLS}
+    <div class="row"><button class="btn main" type="button" data-x>${playing ? 'RESUME' : 'DONE'}</button><button class="btn" type="button" data-cheats>Cheats${n ? ` (${n} on)` : ''}</button>${playing ? '<button class="btn" type="button" data-skip>Skip this level</button><button class="btn" type="button" data-work>The work</button><button class="btn" type="button" data-quit>Title</button>' : ''}</div>`, { close });
   const draw = () => rows.forEach(([k, , v]) => { box.querySelector(`[data-k=${k}]`).textContent = v(); });
   draw();
   rows.forEach(([k, , , f]) => { box.querySelector(`[data-k=${k}]`).onclick = () => { f(); saveOptions(); applyVolume(); drawMute(); sfx('ui'); draw(); }; });
   box.querySelector('[data-x]').onclick = closeSheet;
+  box.querySelector('[data-cheats]').onclick = () => { sfx('ui'); showCheats(() => showOptions(how)); };
   if (!playing) return;
   box.querySelector('[data-skip]').onclick = () => { closeSheet(); skip(); };
   box.querySelector('[data-quit]').onclick = () => { closeSheet(); quit(); };

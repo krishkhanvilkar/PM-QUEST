@@ -1,6 +1,6 @@
 // One universe: its layers, its floor, everything alive on it, and the rules of the run.
 import { cam, view, VH, g, glow, reflect, shake } from '../core/view.js';
-import { clamp, damp } from '../core/util.js';
+import { clamp, damp, rand } from '../core/util.js';
 import { image, json, Atlas } from '../core/assets.js';
 import { updateFx, drawFx, clearFx, rain } from '../core/fx.js';
 import { play, setIntensity } from '../core/audio.js';
@@ -12,6 +12,8 @@ import { updateShots, drawShots, updateDanger, drawDanger } from './weapons.js';
 import { Director } from './director.js';
 import { Crowd } from './crowd.js';
 import { Aside, afterFall, whileIdle, refuses } from './aside.js';
+import { bend, drain, settle, attend } from './cheats.js';
+import { drawEcho, noir } from './tricks.js';
 
 const BORED = 24; // seconds of nothing before he says something
 
@@ -46,7 +48,8 @@ export class World {
   reset() {
     const start = this.def.checkpoints[this.checkpoint] ?? 160;
     clearFx();
-    Object.assign(this, { foes: [], shots: [], danger: [], pickups: [], props: [], solids: [], over: false, bossOn: null, gate: null, freeze: 0, slowT: 0, slowK: 1, script: null });
+    settle();
+    Object.assign(this, { foes: [], shots: [], danger: [], pickups: [], props: [], solids: [], over: false, bossOn: null, gate: null, freeze: 0, slowT: 0, slowK: 1, script: null, echo: null });
     this.minX = 0;
     this.maxX = this.def.length;
     this.plan = [];
@@ -77,10 +80,12 @@ export class World {
     if (this.aside) { this.aside.update(dt); updateFx(dt); return; }
     if (this.freeze > 0) { this.freeze -= dt; return; }
     if (this.slowT > 0) { this.slowT -= dt; dt *= this.slowK; }
+    if (bend(this, dt)) { this.waitFor(dt); return; }
     if (!this.over && !this.player.locked) this.time += dt;
     this.tips();
     this.script?.(dt);
     this.player.update(this, dt);
+    attend(this, dt);
     this.schedule();
     for (const f of this.foes) f.update(this, dt);
     this.foes = this.foes.filter((f) => !f.remove && !(f.x < cam.x - 700 && !f.boss));
@@ -93,6 +98,20 @@ export class World {
     updateFx(dt);
     this.director.update(dt);
     this.crowd?.update(dt);
+    this.chat(dt);
+    this.follow(dt);
+  }
+
+  /** Only he moves. What he fires hangs in the air until everyone else is allowed to notice it. */
+  waitFor(dt) {
+    this.player.update(this, dt);
+    attend(this, dt);
+    const all = this.shots;
+    for (const s of all) { s.fly ??= rand(0.05, 0.24); s.fly -= dt; }
+    this.shots = all.filter((s) => s.fly > 0);
+    updateShots(this, dt);
+    this.shots.push(...all.filter((s) => s.fly <= 0));
+    updateFx(dt);
     this.chat(dt);
     this.follow(dt);
   }
@@ -200,6 +219,9 @@ export class World {
     for (const p of this.props) if (p.x - cam.x < view.w + 60 && p.x + p.w - cam.x > -60) p.draw(g);
     for (const p of this.pickups) p.draw(g);
     for (const f of this.foes) f.draw(g, this);
+    noir(g);
+    drain(g, this);
+    drawEcho(g, this);
     this.player.draw(g);
     drawShots(g, this);
     drawDanger(g, this);

@@ -1,4 +1,4 @@
-// Bakes Krish into sheets. `node art/build-hero.mjs <wear 0-3 | suit>`; run them side by side.
+// Bakes Krish into sheets. `node art/build-hero.mjs <wear 0-3 | suit | sharp | fly>`; run them side by side.
 import { krish, OX, OY } from './models/krish.mjs';
 import { walk, run } from './models/krish-moves.mjs';
 import { dressed } from './models/cast.mjs';
@@ -114,11 +114,50 @@ export function formal() {
   return F;
 }
 
+/** Off the ground, hands free. The cape itself is cloth, and is worked out while the game runs. */
+export function airborne() {
+  const F = {};
+  const calm = { gun: null, fist: true, hip: [0, 95], footN: [-9, 8], toeN: -1.05, footF: [9, 18], toeF: -0.8, handN: [-15, -45], bendN: 1, handF: [14, -45], bendF: -1 };
+  F.hover0 = { ...calm, nod: -0.05, lid: 0.35 };
+  F.hover1 = { ...calm, hip: [0, 96], footN: [-8, 9], footF: [10, 20], nod: -0.06, lid: 0.35, handN: [-16, -44.4], handF: [15, -44.4] };
+  // Chin down, shoulders forward: the look itself
+  F.glare = { ...calm, hip: [-3, 95], lean: 0.13, footN: [-20, 12], footF: [3, 22], handN: [-25, -38], handF: [2, -47], nod: -0.1, lid: 0.1 };
+  F.rise = { gun: null, fist: true, hip: [-2, 96], lean: 0.05, footN: [-9, 1], toeN: -1.35, footF: [3, 6], toeF: -1.3, handF: [9, 50], bendF: 1, handN: [-10, -47], bendN: 1, nod: 0.24 };
+  F.drop = { ...calm, hip: [0, 93], lean: -0.05, footN: [-5, 5], toeN: -0.7, footF: [16, 30], toeF: -0.5, handN: [-33, -22], handF: [32, -24], nod: -0.2 };
+  const line = (lean, hip, back, o = {}) => ({ gun: null, fist: true, lean, hip, footN: [hip[0] + back[0], hip[1] + back[1]], footF: [hip[0] + back[0] + 5, hip[1] + back[1] + 9], ...o });
+  F.fly_f = line(1.24, [8, 76], [-87, -36], { toeN: -2.75, toeF: -2.75, handF: [50, 8], bendF: -1, handN: [-42, -14], bendN: 1, nod: 0.12, lid: 0.15 });
+  F.fly_u = line(0.72, [2, 88], [-62, -76], { toeN: -2.2, toeF: -2.2, handF: [36, 36], bendF: -1, handN: [-34, -32], bendN: 1, nod: 0.3, lid: 0.15 });
+  F.fly_d = line(1.62, [6, 92], [-90, 0], { toeN: -3.1, toeF: -3.1, handF: [42, -28], bendF: 1, handN: [-40, 8], bendN: 1, nod: -0.14, lid: 0.1 });
+  F.burst = line(1.4, [8, 80], [-90, -22], { toeN: -2.9, toeF: -2.9, handF: [52, 2], bendF: -1, handN: [-46, -4], bendN: 1, nod: 0.06, lid: 0.1 });
+  for (const p of Object.values(F)) p.stare = true;
+  return F;
+}
+
+/** Red cloth over both shoulders, gathered at the collar, for the cape to hang from. */
+function clasp({ img, pts }, p) {
+  const TALLER = 1.045; const h = [p.hip[0], p.hip[1] * TALLER]; const lean = p.lean ?? 0; const c = Math.cos(lean); const s = Math.sin(lean);
+  const T = (x, y) => [h[0] + x * c + y * s, h[1] + y * c - x * s];
+  const near = img.form([T(-5, 54), T(-12, 53.4), T(-22, 50), T(-24, 43), T(-18, 45), T(-10, 48), T(-4, 49)], '#b3202f'); img.brush(T(-5, 53.4), T(-22, 49), '#ec5a56', { w: 1.6, bend: 1.4, clip: near }); img.brush(T(-6, 49.6), T(-20, 45.4), '#6a1020', { w: 1.6, bend: 1, clip: near });
+  const far = img.form([T(6, 53.6), T(13, 52.4), T(21, 48.6), T(21.6, 43.4), T(14, 46.4), T(6, 48.6)], '#b3202f'); img.brush(T(6.4, 53), T(20, 48.4), '#ec5a56', { w: 1.4, bend: -1.2, clip: far });
+  const at = T(-12, 47); pts.cape = [OX + at[0], OY - at[1]];
+  return { img, pts };
+}
+
 /** A fresh white shirt goes on under the jacket. */
 const WHITE = { HENLEY: ['#6c7088', '#9a9fb4', '#cdd0dc', '#e8e9f0', '#ffffff'] };
 export const drawn = (p) => (p.white ? dressed(WHITE, p) : krish(p));
 
 export function bake(which) {
+  if (which === 'fly') {
+    const frames = [];
+    for (const [pre, wearing] of [['', { wear: 0 }], ['s_', { outfit: 'suit' }]]) for (const [name, p] of Object.entries(airborne())) { const k = clasp(krish({ ...p, ...wearing }), p); frames.push({ name: pre + name, img: k.img, pts: k.pts, ox: OX, oy: OY }); }
+    packAtlas('assets/hero/fly', frames, { width: 1024 });
+    return;
+  }
+  if (which === 'sharp') { // the same fight, better dressed
+    packAtlas('assets/hero/sharp', Object.entries(battle()).map(([name, p]) => { const k = krish({ ...p, outfit: 'suit' }); return { name, img: k.img, pts: k.pts, ox: OX, oy: OY }; }), { width: 2048 });
+    return;
+  }
   const suit = which === 'suit';
   const set = suit ? formal() : battle();
   const frames = Object.entries(set).map(([name, p]) => { const k = drawn(suit ? p : { ...p, wear: +which }); return { name, img: k.img, pts: k.pts, ox: OX, oy: OY }; });

@@ -77,13 +77,12 @@ function room() {
   // 1. The lift
   s.slab(70, 206, 188, 294, '#8a929e', { cast: 8 }); s.box(92, 236, 144, 264, (X, Y, a, b) => vary(L('#c8a070'), (0.5 + 0.5 * Math.sin((a / 144) * 3.1)) * (1.1 - b / 700) * (a % 36 < 1 ? 0.6 : 1)));
   s.box(98, 250, 132, 120, (X, Y, a, b) => vary(L('#9ab0c0'), 0.7 + 0.3 * Math.sin((a + b) / 26))); s.box(96, 384, 136, 5, '#f0d8a8'); s.light(164, 262, 180, '#ffe8b8', 1, { glow: 90 });
-  s.box(118, 214, 92, 15, '#14161c'); letters(s, 136, 218, 'SEEDR 25', 1, '#ffb040', 2);
+  s.box(118, 214, 92, 15, '#14161c'); letters(s, 136, 218, 'FLOOR 25', 1, '#ffb040', 2);
   s.slab(268, 340, 15, 38, '#c8ccd4'); s.disc(275, 351, 4, 4, '#ffd060', 1.5); s.disc(275, 366, 4, 4, '#8a909a');
   letters(s, 34, 130, 'GOOD MORNING', 3, '#fff2dc', 0.15);
   // The first thing anybody sees
-  sign(s, 330, 160, 118, 10, { glow: 0.3, halo: 0 });
-  letters(s, 330, 290, 'WHAT YOU HAVE SHIPPED OPENS THE DOOR', 2, '#d8f4e8', 0.4);
-  letters(s, 330, 310, 'NOT THE DECK. NOT THE NETWORK.', 1, '#8ac8b8', 0.4);
+  letters(s, 330, 186, 'SO FAR', 6, '#f6f8f4', 0.3);
+  for (const [i, t] of ['14 DAYS, PROBLEM TO LIVE', 'ONE HOSPITAL PILOT. HUMBLING', '25 PAGES OF ASKING WHY', 'TWO PIVOTS, SAME REASON'].entries()) letters(s, 330, 244 + i * 20, t, 2, i % 2 ? '#8ac8b8' : '#d8f4e8', 0.4);
   plant(s, 34, 494, { r: 36, h: 92, seed: 3, pot: '#c8603a', c: '#3a7a48' });
 
   // 2. Coffee, the actual infrastructure
@@ -109,8 +108,7 @@ function room() {
   // 5. Between here and the corner
   plant(s, 2250, 494, { r: 40, h: 120, seed: 9, pot: '#e8dcc8', c: '#2f7044' }); s.slab(2216, 170, 128, 96, '#2a1c18', { cast: 6 }); s.box(2224, 178, 112, 80, (X, Y, a, b) => { const d = Math.hypot(a - 56, b - 66); return b > 62 ? vary(L('#8a4a2c'), 0.7 + 0.5 * noise2(a / 9, b / 3, 3)) : d < 32 && b < 62 ? L('#fff0c0') : vary(L(b < 24 ? '#c84a3a' : b < 44 ? '#e8804a' : '#ffb860'), 1); }); s.box(2278, 214, 4, 28, '#1a0c10').disc(2280, 212, 3, 3, '#1a0c10');
 
-  // 6. The corner, with the name on the glass
-  sign(s, 2692, 150, 84, 7, { c: '#17383c', glow: 0.3, halo: 0 });
+  // 6. The corner, with somebody working late outside
   s.slab(2700, 420, 270, 12, wood('#b0744a', 12), { cast: 10 }); for (const x of [2712, 2948]) s.box(x, 432, 9, 68, (X, Y, a) => vary(L('#2e3440'), a > 6 ? 1.7 : 0.8)); s.slab(2856, 432, 88, 60, wood('#8a5a38', 13), { cast: 0 }); for (const y of [450, 470]) s.box(2892, y, 16, 3, '#f0d8a0');
   s.slab(2764, 350, 104, 62, '#1c2230', { cast: 0 }); s.box(2768, 354, 96, 54, '#f4f0e4', 0.4); sign(s, 2774, 358, 34, 2, { c: '#17383c', glow: 0.6, halo: 0 }); letters(s, 2776, 396, 'ONE LINK.', 1, '#5a6a7a'); s.box(2808, 412, 14, 8, '#3a4250');
   s.box(2888, 398, 50, 22, '#f4f0e4'); for (let i = 0; i < 7; i++) s.box(2888, 399 + i * 3, 50, 1, '#b8b0a0'); s.box(2726, 402, 16, 18, '#c8503a'); s.box(2742, 406, 4, 8, '#c8503a'); plant(s, 2958, 418, { r: 14, h: 22, seed: 14 });

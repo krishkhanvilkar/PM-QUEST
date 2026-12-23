@@ -8,7 +8,8 @@ import { shadow } from './player.js';
 
 const GRAV = 1900;
 
-const AIM = 0.85; // seconds of warning before a gunner fires
+const AIM = 0.79; // seconds of warning before a gunner fires
+const EAGER = 1.08; // how much sooner everyone gets round to their next shot
 const TURNS = 2; // how many may be lining up a shot at once
 const free = (world, me) => world.foes.filter((f) => f !== me && !f.dead && f.lining).length < TURNS;
 
@@ -59,15 +60,15 @@ export class Gunner extends Foe {
       this.dir = Math.sign(d) || 1;
       const far = Math.abs(d) > this.range || !seen; // never lurk outside the frame
       this.vx = this.post ? 0 : far ? this.dir * (this.pace ?? 105) : 0;
-      this.wait -= dt;
+      this.wait -= dt * EAGER;
       if (seen && this.wait <= 0 && (!far || Math.abs(d) < 620) && free(world, this)) { this.state = 'aim'; this.wait = AIM; sfx('warn'); }
     } else if (this.state === 'aim') {
       this.vx = 0;
       this.dir = Math.sign(d) || 1;
-      this.wait -= dt;
+      this.wait -= dt * EAGER;
       if (this.wait <= 0) { this.state = 'fire'; this.left = this.burst; this.wait = 0; }
     } else {
-      this.wait -= dt;
+      this.wait -= dt * EAGER;
       if (this.wait <= 0) {
         if (this.left-- > 0) { this.shoot(world); this.wait = 0.24; } else { this.state = 'walk'; this.wait = rand(2, 3.2); }
       }
@@ -143,7 +144,7 @@ export class Flyer extends Foe {
     }
     const p = world.player;
     this.dir = p.x < this.x ? -1 : 1;
-    this.wait -= dt;
+    this.wait -= dt * EAGER;
     const lock = this.wait < 0.6;
     const tx = p.x + this.off;
     const ty = world.floor - this.alt + Math.sin(this.t * 2.4) * 22;
@@ -215,7 +216,7 @@ export class Turret extends Foe {
     const y = this.y - 44;
     const want = Math.atan2(p.y - 90 - y, p.x - this.x);
     if (this.wait > 0.5) { let d = want - this.a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; this.a += clamp(d, -1.8 * dt, 1.8 * dt); }
-    if (this.x < cam.x + view.w) this.wait -= dt;
+    if (this.x < cam.x + view.w) this.wait -= dt * EAGER;
     if (this.wait > 0) return;
     for (const f of [-0.16, 0.16]) foeShot(world, this.x + Math.cos(this.a) * 38, y + Math.sin(this.a) * 38, this.a + f, { v: 185 });
     sfx('foe');

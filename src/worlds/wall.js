@@ -123,7 +123,7 @@ class GreyZone extends Boss {
   }
 
   *summon() {
-    for (let i = 0; i < (this.rage ? 3 : 2); i++) { this.world.add('flyer', this.x - 60 - i * 60, { up: 330, gift: i === 0 && this.world.player.hp < 7 ? 'chai' : undefined }); yield* this.wait(0.35); }
+    for (let i = 0; i < (this.rage ? 3 : 2); i++) { this.world.add('flyer', this.x - 60 - i * 60, { up: 330, gift: i === 0 && this.world.player.hp < 5 ? 'chai' : undefined }); yield* this.wait(0.35); }
     yield* this.wait(1.6);
   }
 
@@ -242,11 +242,11 @@ export default {
   checkpoints: [170, 1450, 2750, 4050, 5150],
   layers: [{ src: 'sky', p: 0.03, drift: 9 }, { src: 'far', p: 0.1 }, { src: 'near', p: 0.26, glows: true }, { src: 'street', p: 0.82, glows: true }],
   vistas: { period: 3620, p: 0.82, list: [[420, 700], [1200, 1720], [2200, 2780]] },
-  cameos: ['colossus', 'cables', 'regent', 'duel', 'home', 'cycle', 'giant', 'drake', 'boulders', 'couriers', 'charge', 'intern', 'watcher', 'portal', 'incursion', 'saucer', 'timecar', 'sheet', 'lightning'],
+  cameos: ['colossus', 'hover', 'code', 'slab', 'cables', 'regent', 'exit', 'home', 'cycle', 'giant', 'drake', 'boulders', 'couriers', 'charge', 'intern', 'watcher', 'portal', 'incursion', 'saucer', 'timecar', 'sheet', 'lightning'],
   crowd: { layer: 3, y: 503, list: [
-    [330, 'tara', 2, 0.5], [470, 'chemist', 2, 0.6], [620, 'straw', 2, 2, true], [760, 'sword', 2, 0.5], [930, 'maya', 2, 0.6, true], [1110, 'uncle', 2, 0.5], [1260, 'stapler', 2, 0.8], [1420, 'cat', 2, 0.9], [1560, 'bag', 2, 3.1, true],
-    [1720, 'rhea', 2, 0.6], [1860, 'guest', 4, 4.4], [2030, 'sheet', 2, 2.2, true], [2210, 'tux', 2, 0.4, true], [2380, 'rocker', 4, 7], [2600, 'astro', 2, 0.8, true], [2740, 'noor', 2, 0.5], [2870, 'marine', 2, 0.9], [3080, 'pink', 2, 1],
-    [3240, 'stranger', 2, 0.5], [3400, 'rider', 2, 2, true], [3560, 'chef', 2, 1.4], [3700, 'turban', 4, 6.2], [3860, 'maya', 2, 0.6], [4010, 'sleuth', 2, 0.6], [4230, 'twin2', 2, 1.2, true], [4310, 'twin1', 2, 1.1, true], [4500, 'cat', 2, 1.1, true], [4620, 'tara', 2, 0.5, true], [4720, 'guest', 4, 4], [5010, 'sword', 2, 0.6, true], [5160, 'sweet', 2, 0.5]] },
+    [330, 'tara', 2, 0.5], [470, 'chemist', 2, 0.6], [620, 'straw', 2, 2, true], [760, 'sword', 2, 0.5], [930, 'maya', 2, 0.6, true], [1015, 'zara', 4, 1], [1110, 'uncle', 2, 0.5], [1260, 'stapler', 2, 0.8], [1420, 'cat', 2, 0.9], [1560, 'bag', 2, 3.1, true],
+    [1720, 'rhea', 2, 0.6], [1860, 'guest', 4, 4.4], [2030, 'sheet', 2, 2.2, true], [2210, 'tux', 2, 0.4, true], [2380, 'rocker', 4, 7], [2600, 'astro', 2, 0.8, true], [2740, 'noor', 2, 0.5], [2870, 'marine', 2, 0.9], [2975, 'leela', 4, 0.9, true], [3080, 'pink', 2, 1],
+    [3240, 'stranger', 2, 0.5], [3400, 'rider', 2, 2, true], [3560, 'chef', 2, 1.4], [3700, 'turban', 4, 6.2], [3860, 'maya', 2, 0.6], [4010, 'sleuth', 2, 0.6], [4230, 'twin2', 2, 1.2, true], [4310, 'twin1', 2, 1.1, true], [4500, 'cat', 2, 1.1, true], [4620, 'tara', 2, 0.5, true], [4720, 'guest', 4, 4], [4865, 'zara', 4, 1, true], [5010, 'sword', 2, 0.6, true], [5160, 'sweet', 2, 0.5]] },
   skins: { gunner: 'guard', flyer: 'seal', roller: 'tape', turret: 'ballista' },
   plain: ['flyer'],
   wet: { y: 516, alpha: 0.3, wave: 1.6, squash: 1.35, tint: 'rgba(10,20,24,.3)' },
@@ -291,12 +291,12 @@ export default {
     g.globalCompositeOperation = 'lighter'; g.fillStyle = k; g.fillRect(0, 0, view.w, VH); g.globalCompositeOperation = 'source-over';
   },
   card: {
-    kicker: '2026  /  SEEDR, THE FIRST PIVOT',
+    kicker: '2025 TO 2026  /  TWO WALLS',
     title: 'I cut my favourite version.',
-    text: 'The Seedr I loved moved money. SEBI and the IT Act had a view on that. So I gave up the transaction revenue and kept the part that mattered: founders, builders and investors finding each other by what they have shipped.',
+    text: 'A hospital pilot taught me that software is the easy half: workflow and change management decide who uses it. Then my own startup met SEBI and the IT Act, who had views on it moving money. I gave up the revenue and kept the reason: people found by what they have shipped.',
     was: ['Pitch', 'Transact', 'Take a cut'],
     now: ['Show what you shipped', 'Get found', 'Meet'],
-    proof: 'The regulation is part of the spec.',
+    proof: 'The constraint is part of the spec. It just arrives late, and in PDF.',
     link: ['Why I cut it', 'https://krishkhanvilkar.vercel.app/decisions/regulation-pivot'],
   },
 };

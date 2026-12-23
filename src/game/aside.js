@@ -11,8 +11,8 @@ import { FULL } from './player.js';
 
 const TITLE = 'GAME OVER';
 /** What he says after an ordinary fall, in order. */
-const LINES = ['WARM-UP.', 'OKAY. NOW I AM AWAKE.', 'SAME PLAN. BETTER TIMING.', 'I AM FINE. THE SHIRT IS NOT.', 'WATCH HIM BLINK. THEN MOVE.', 'NO RUSH. HE IS NOT GOING ANYWHERE.', 'S AND D TOGETHER. TRUST ME.'];
-const IDLE = ['TAKE YOUR TIME.', 'STILL THERE? SO AM I.', 'I CAN DO THIS ALL DAY.', 'NICE EVENING, ACTUALLY.'];
+const LINES = ['WARM-UP.', 'OKAY. NOW I AM AWAKE.', 'SAME PLAN. BETTER TIMING.', 'I AM FINE. THE SHIRT IS NOT.', 'WATCH HIM BLINK. THEN MOVE.', 'NO RUSH. HE IS NOT GOING ANYWHERE.', 'SLIDE. TRUST ME.'];
+const IDLE = ['TAKE YOUR TIME.', 'STILL THERE? SO AM I.', 'WE ARE CALLING THIS DISCOVERY.', 'NICE EVENING, ACTUALLY.', 'I CONTAIN MULTITUDES. THEY ARE TIRED.', 'GODOT SAID FIVE MINUTES.'];
 const pick = (list, n) => list[n % list.length];
 export const afterFall = (n) => pick(LINES, n - 1);
 export const whileIdle = (n) => pick(IDLE, n);
