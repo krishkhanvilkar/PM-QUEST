@@ -1,15 +1,42 @@
-# PM-QUEST
+# COLD START
 
-My product work as a playable neon side-scroller. Jump under a block to unlock a project.
+A mostly true story you can play, by Krish Khanvilkar: a short, cinematic pixel-art run-and-gun about building things with no introductions and no shortcuts. Every boss was a real problem. The explosions are metaphors.
 
-**[Play →](https://krishkhanvilkar.github.io/PM-QUEST/)**
+![Clips from the opening, the three worlds and the ending](docs/film.gif)
 
-Move with WASD or the arrow keys, jump with Space or W. Six blocks, six projects: Seedr, its regulatory pivot, its rebuild for the web, recruit.ai, a hospital-operations pilot and the Campus Connect PRD.
+**[Play it in the browser](https://krishkhanvilkar.github.io/PM-QUEST/)**, on desktop or phone. In a hurry? "Straight to the work" drops you at the lift, at the end of the road.
 
-## Why a game
+## The worlds
 
-A portfolio is a product too, and most of them get skimmed. This one asks for thirty seconds of play, and you remember what you unlocked.
+| World | Boss | What it was really about |
+|---|---|---|
+| The City | The Slush Pile | [Recruit AI](https://krishkhanvilkar.vercel.app/recruit-ai): problem to production in 14 days |
+| The Wall | The Grey Zone | A hospital pilot and [a regulatory pivot](https://krishkhanvilkar.vercel.app/decisions/regulation-pivot): the constraint is part of the spec |
+| The Dunes | The Install | [The last step](https://krishkhanvilkar.vercel.app/decisions/android-to-web): Android to web |
 
-## Under the hood
+![The City](docs/shots/city.png)
+![The Wall](docs/shots/wall.png)
 
-One HTML file and the Canvas 2D API: gravity, platform collision, hit-from-below detection, particle bursts and a modal per project. No framework, no dependencies, no build step. Served on GitHub Pages.
+## Controls
+
+| | Keyboard and mouse | Touch |
+|---|---|---|
+| Move | A and D, or arrows | Left stick |
+| Aim up | W | Stick up |
+| Crouch | S | Stick down |
+| Slide | S with A or D, or Shift | Slide button only |
+| Jump | Space | Jump button |
+| Shoot | J or left mouse button | Fire button |
+| Pause, mute | Esc or P, M | Top of the screen |
+
+Gamepads work too. Aiming is assisted on touch; automatic fire is off, and can be switched on in Options. Options also include story mode, screen shake, calmer effects and lighter graphics.
+
+## Cheats
+
+Options, then Cheats, on the title screen or while paused. Each one is a switch, they all work together, and on a keyboard they can be typed at any time. Try `THINK` for a cape, no rifle and a very direct look; `BABAYAGA` to change into the suit mid-stride and back; `SHADOWCLONE` for a co-founder half a second behind; `CHINATOWN` for the director's cut.
+
+## How it is made
+
+Plain JavaScript modules and Canvas 2D. No framework, no runtime dependencies, no build step to play. All art is drawn by the code in `art/` and baked to `assets/`. The score is written as text in `src/core/songs.js` and performed live in the browser. The nods to films, games and books are original drawings.
+
+Run it with any static file server from this folder. Design notes: [docs/DESIGN.md](docs/DESIGN.md).
