@@ -15,6 +15,8 @@ export class Boss {
   }
 
   *wait(s) { while (s > 0) s -= yield; }
+  /** The gap between moves is where the player gets to be good at this. */
+  *breathe() { yield* this.wait(this.rage ? 0.7 : 1.1); }
   get rage() { return this.hp < this.max * 0.5; }
   box() { return this.body(); }
   hurtboxes() { return [this.body()]; }
@@ -31,7 +33,11 @@ export class Boss {
     }
     if (world.player.dead) return;
     if (!this.move) { this.move = this[this.moves[this.n++ % this.moves.length]](); this.move.next(); }
-    if (this.move.next(dt).done) this.move = null;
+    if (this.move.next(dt).done) {
+      this.resting = !this.resting;
+      this.move = this.resting ? this.breathe() : null;
+      this.move?.next();
+    }
     if (!this.soft && overlap(this.body(), world.player.box())) world.player.hurt(world, this.x);
   }
 
@@ -51,6 +57,7 @@ export class Boss {
     world.danger.length = 0;
     world.foes.filter((f) => f !== this && !f.dead).forEach((f) => f.die(world));
     world.slow(0.25, 1.1);
+    world.react('won', this.x);
     world.player.inv = 99;
     shake(20);
     sfx('boom');

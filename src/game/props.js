@@ -18,7 +18,7 @@ export class Prop {
     const y = this.y + this.h / 2;
     if (this.blows) { blast(world, x, y, 130, 5); if (Math.hypot(world.player.x - x, world.player.y - 80 - y) < 95) world.player.hurt(world, x); } else { sfx('foedown'); for (let i = 0; i < 9; i++) chunk(x, y, this.c ?? '#8a5a34', 240); paper(x, y, this.paper ?? 5); boom(x, y, { big: 0.45, quake: 2 }); }
     if (this.gift) world.drop(this.gift, x, y);
-    else if (Math.random() < 0.16) world.drop('chai', x, y);
+    else if (Math.random() < 0.3) world.drop('chai', x, y);
   }
 
   update(dt) { this.white = Math.max(0, this.white - dt * 9); this.t += dt; }
@@ -52,7 +52,7 @@ export class Pickup {
     this.gone = true;
     if (this.kind === 'page') { world.stats.pages++; sfx('page'); sparks(this.x, this.y, 6, { c: '#fff0c8', v: 160 }); return; }
     ring(this.x, this.y, 60, '#ffffff');
-    if (this.kind === 'chai') { p.hp = Math.min(FULL, p.hp + 2); sfx('heal'); word('CUTTING CHAI', p.x, p.y - 196, '#ffcf8a', 2); return; }
+    if (this.kind === 'chai') { p.hp = Math.min(FULL, p.hp + 3); sfx('heal'); word('CUTTING CHAI', p.x, p.y - 196, '#ffcf8a', 2); return; }
     if (this.kind === 'shirt') { p.hp = FULL; sfx('heal'); word(`FRESH SHIRT: ${this.label}`, p.x, p.y - 200, '#ffe07a', 2); return; }
     p.weapon = this.kind;
     p.ammo = WEAPONS[this.kind].time;

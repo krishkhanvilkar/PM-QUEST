@@ -6,6 +6,7 @@ import { text, measure } from '../core/text.js';
 import { image } from '../core/assets.js';
 import { clamp, ease, easeOut, lerp, rand } from '../core/util.js';
 import { Scene, loadLayers, Atlas, wait, over } from './set.js';
+import { drawFace } from './face.js';
 
 const FLOOR = 514;
 const COACH = 640;
@@ -112,8 +113,10 @@ export class Intro extends Scene {
     yield* wait(0.35);
     foes.forEach((f) => { f.frame = 'suit_aim'; });
     sfx('warn');
-    this.say('APPLICATION STATUS: NO', { life: 1.5, at: foes[1], k: 2, c: '#fff' });
-    yield* wait(0.8);
+    this.say('WHO INTRODUCED YOU?', { life: 1.5, at: foes[1], k: 2, c: '#fff' });
+    yield* wait(1.5);
+    this.say('NOBODY.', { life: 1.3, at: he, k: 2, c: '#f0b83c', dark: true });
+    yield* wait(0.7);
     yield* this.pose(['gaze', 0.5], ['tie0', 0.3, 'cuff'], ['tie1', 0.3], ['grab', 0.45]);
     cam.tz = 1.6;
     yield* this.pose(['rip0', 0.1, 'tear'], ['rip1', 0.12]);
@@ -219,7 +222,7 @@ export class Intro extends Scene {
   hud() {
     for (const l of this.lines) {
       const a = clamp(l.t * 5) * clamp((l.life - l.t) * 4);
-      if (l.at) { const z = cam.zoom; const x = ((l.at.x - cam.x) - (cam.fx ?? 0)) * z + view.w / 2; const w = measure(l.str, l.k) + 24; const X = Math.min(view.w - w / 2 - 20, x); og.fillStyle = `rgba(150,20,24,${a})`; og.fillRect(Math.round(X - w / 2), VH * 0.27 - 9, w, l.k * 7 + 18); text(og, l.str, X, VH * 0.27, { k: l.k, c: l.c, align: 'center', alpha: a }); } else text(og, l.str, l.x, l.y, { k: l.k, c: l.c, alpha: a });
+      if (l.at) { const z = cam.zoom; const x = ((l.at.x - cam.x) - (cam.fx ?? 0)) * z + view.w / 2; const w = measure(l.str, l.k) + 24; const X = Math.min(view.w - w / 2 - 20, x); og.fillStyle = l.dark ? `rgba(5,6,11,${a})` : `rgba(150,20,24,${a})`; og.fillRect(Math.round(X - w / 2), VH * 0.27 - 9, w, l.k * 7 + 18); text(og, l.str, X, VH * 0.27, { k: l.k, c: l.c, align: 'center', alpha: a }); } else text(og, l.str, l.x, l.y, { k: l.k, c: l.c, alpha: a });
     }
     if (this.face) nameCard(this.face.t);
     if (this.slam !== undefined && this.slam !== null) {
@@ -227,28 +230,10 @@ export class Intro extends Scene {
       og.fillStyle = `rgba(5,6,11,${0.74 * u})`;
       og.fillRect(0, 0, view.w, VH);
       const k = u < 1 ? 10 : 8;
-      text(og, 'PROOF', view.w / 2, VH / 2 - k * 9.4, { k, align: 'center', c: '#fff' });
-      text(og, 'OF WORK', view.w / 2, VH / 2 + k * 0.8, { k, align: 'center', c: '#f0b83c' });
+      text(og, 'COLD', view.w / 2, VH / 2 - k * 9.4, { k, align: 'center', c: '#fff' });
+      text(og, 'START', view.w / 2, VH / 2 + k * 0.8, { k, align: 'center', c: '#f0b83c' });
     }
   }
-}
-
-/** A close-up: the man in front, the city out of focus behind him. */
-export function drawFace(set, atlas, name, t, { x = 0.36, dark = 0.34, tint = '#ff9a4a', bg = '#0a0d1c' } = {}) {
-  const near = set.layers[2]?.img;
-  g.fillStyle = bg;
-  g.fillRect(0, 0, view.w, VH);
-  if (near) { g.imageSmoothingEnabled = true; g.globalAlpha = 0.5; const w = 300; g.drawImage(near, 260 + t * 5, 120, w, (w * VH) / view.w, 0, 0, view.w, VH); g.globalAlpha = 1; g.imageSmoothingEnabled = false; }
-  for (let i = 0; i < 26; i++) { const c = ['#ffb35a', '#ff4f8e', '#4fe0e6', '#ffd9a0'][i % 4]; const bx = ((i * 197.3) % (view.w + 120)) - 60 - t * (4 + (i % 5) * 3); const by = 60 + ((i * 131.7) % 390); const r = 16 + (i % 6) * 7; g.globalAlpha = 0.13 + 0.05 * Math.sin(t * 2 + i); g.fillStyle = c; g.beginPath(); g.arc(bx, by, r, 0, 7); g.fill(); }
-  g.globalAlpha = dark;
-  g.fillStyle = '#05060b';
-  g.fillRect(0, 0, view.w, VH);
-  g.globalAlpha = 1;
-  const px = Math.round(view.w * x + t * 7);
-  glow(g, px + 210, 210, 330, tint, 0.34 + 0.08 * Math.sin(t * 11));
-  glow(g, px - 230, 260, 300, '#4a7aff', 0.28);
-  atlas.draw(g, name, px, VH + 4 + Math.round(Math.sin(t * 1.6) * 2));
-  set.rain({ heavy: 0.5, floor: null });
 }
 
 function nameCard(t) {

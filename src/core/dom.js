@@ -51,22 +51,24 @@ $('sheet').addEventListener('keydown', (e) => {
 
 /** A finished universe: what was real about it, and where to read more. */
 export function showCard(card, stats, next) {
-  const box = openSheet(`<p class="k">${card.kicker}</p><h2>${card.title}</h2><ul>${card.facts.map((f) => `<li>${f}</li>`).join('')}</ul>
+  const flow = (list, c, label) => `<p class="flow ${c}"><span class="sr">${label}: </span>${list.map((s) => `<span>${s}</span>`).join('<i aria-hidden="true"></i>')}</p>`;
+  const box = openSheet(`<p class="k">${card.kicker}</p><h2>${card.title}</h2><p>${card.text}</p>${flow(card.was, 'was', 'Before')}${flow(card.now, 'now', 'After')}<p class="proof">${card.proof}</p>
     <div class="row"><button class="btn main" type="button">CONTINUE</button><a href="${card.link[1]}" target="_blank" rel="noopener">${card.link[0]}</a></div>`, { clear: true, close: next });
   box.querySelector('.main').onclick = () => { sfx('ui'); closeSheet(); };
 }
 
 const P = PORTFOLIO;
 const HEAD = `<p class="k">KRISH KHANVILKAR</p><h2>I build products from first principles to live users.</h2>
-  <p>Looking for APM and Founder's Office roles. Based in Mumbai, open to relocating, can join immediately.</p>`;
+  <p>Founder and CEO of Seedr. Mumbai, happy to move for the right problem.</p>`;
 const WORK = `
   <div class="work">
-    <div><h3>Seedr</h3><p>A proof-of-work discovery network for founders, builders and investors. Live closed beta. Founder and CEO since April 2026.</p><a href="${P}seedr" target="_blank" rel="noopener">Case study</a> &nbsp; <a href="https://seedr.space/" target="_blank" rel="noopener">seedr.space</a></div>
-    <div><h3>Recruit AI</h3><p>Technical PM and AI Orchestrator at a stealth startup. n8n multi-agent screening, problem to production in 14 days, 100+ applications scored.</p><a href="${P}recruit-ai" target="_blank" rel="noopener">Case study</a></div>
+    <div><h3>Seedr</h3><p>What you have shipped should open the door. Not the deck, and not the network. A discovery network for founders, builders and investors, in live closed beta. Started April 2026.</p><a href="${P}seedr" target="_blank" rel="noopener">Case study</a> &nbsp; <a href="https://seedr.space/" target="_blank" rel="noopener">seedr.space</a></div>
+    <div><h3>Recruit AI</h3><p>A multi-agent screening pipeline for a stealth startup. Problem to production in 14 days, 100+ applications scored, everyone answered.</p><a href="${P}recruit-ai" target="_blank" rel="noopener">Case study</a></div>
     <div><h3>Hospital operations platform</h3><p>Product Architect, pilot, 2025. Workflow fit and change management decide adoption.</p><a href="${P}decisions/hospital-pilot" target="_blank" rel="noopener">The decision</a></div>
     <div><h3>Campus Connect</h3><p>A 25-page product requirements document, November 2025.</p><a href="${P}campus-connect" target="_blank" rel="noopener">Read about the spec</a></div>
     <div><h3>Teardowns</h3><p>How two hiring and matching products really work.</p><a href="${P}teardowns/linkedin-easy-apply" target="_blank" rel="noopener">LinkedIn Easy Apply</a> &nbsp; <a href="${P}teardowns/yc-cofounder-matching" target="_blank" rel="noopener">YC co-founder matching</a></div>
-  </div>`;
+  </div>
+  <p class="dim">If you are building something hard: I am open to APM and Founder's Office roles, and can start immediately.</p>`;
 
 export function showWork(close) {
   const box = openSheet(`${HEAD}<div class="row top"><a class="btn main" href="${P}" target="_blank" rel="noopener">OPEN THE PORTFOLIO</a><button class="btn" type="button" data-x>Back</button></div>${WORK}`, { clear: true, close });
@@ -74,15 +76,17 @@ export function showWork(close) {
 }
 
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-/** After the credits that are not credits. */
-export function showEnd({ pages, kills, falls, time }, again) {
-  const full = pages >= 25;
-  const box = openSheet(`<p class="stats"><span><b>${pages}/25</b> pages</span><span><b>${clock(time)}</b> on foot</span><span><b>${kills}</b> objections handled</span><span><b>${falls || 'No'}</b> ${falls === 1 ? 'fall' : 'falls'}${falls ? ', all recovered' : ''}</span></p>${full ? '<p class="k">ALL 25 PAGES. THE SPEC IS COMPLETE.</p>' : ''}
-    ${HEAD}<div class="row top"><a class="btn main" href="${P}" target="_blank" rel="noopener">OPEN THE PORTFOLIO</a><button class="btn" type="button" data-x>Play again</button></div>${WORK}`, { clear: true, close: again });
+/** After the credits that are not credits. `run` is null for anyone who took the lift without walking here. */
+export function showEnd(run, again) {
+  const box = openSheet(`${run ? tally(run) : ''}
+    ${HEAD}<div class="row top"><a class="btn main" href="${P}" target="_blank" rel="noopener">OPEN THE PORTFOLIO</a><button class="btn" type="button" data-x>${run ? 'Play again' : 'Play from the start'}</button></div>${WORK}`, { clear: true, close: again });
   box.querySelector('[data-x]').onclick = closeSheet;
 }
+function tally({ pages, kills, falls, time }) {
+  return `<p class="stats"><span><b>${pages}/25</b> pages</span><span><b>${clock(time)}</b> on foot</span><span><b>${kills}</b> obstacles</span><span><b>${falls || 'No'}</b> ${falls === 1 ? 'fall' : 'falls'}${falls ? ', all recovered' : ''}</span></p>${pages >= 25 ? '<p class="k">ALL 25 PAGES. THE SPEC IS COMPLETE.</p>' : ''}`;
+}
 
-const CONTROLS = `<dl><dt>Move, aim</dt><dd>Arrows or WASD</dd><dt>Shoot</dt><dd>J, Z or F</dd><dt>Jump</dt><dd>K, X or Space</dd><dt>Slide</dt><dd>L, C or Shift</dd><dt>Drop down</dt><dd>Down and jump</dd><dt>Pause, mute</dt><dd>Esc, M</dd></dl>`;
+const CONTROLS = `<dl><dt>A, D</dt><dd>Move</dd><dt>W</dt><dd>Aim up</dd><dt>S</dt><dd>Crouch</dd><dt>S + A, S + D</dt><dd>Slide</dd><dt>Space</dt><dd>Jump (with S: drop down)</dd><dt>J or left click</dt><dd>Shoot</dd><dt>Esc, M</dt><dd>Pause, mute</dd></dl><p class="dim">Arrow keys and gamepads work too.</p>`;
 
 export function showOptions({ playing = false, close = null, quit = null, skip = null } = {}) {
   const rows = [['story', 'Story mode (half damage, more aim help)', () => (options.story ? 'ON' : 'OFF'), () => { options.story = !options.story; }],
@@ -90,6 +94,7 @@ export function showOptions({ playing = false, close = null, quit = null, skip =
     ['shake', 'Screen shake', () => `${Math.round(options.shake * 100)}%`, () => { options.shake = options.shake >= 1 ? 0 : options.shake + 0.5 > 1 ? 1 : options.shake + 0.5; }],
     ['calm', 'Reduced flashes and motion', () => (options.calm ? 'ON' : 'OFF'), () => { options.calm = !options.calm; }],
     ['low', 'Lighter graphics', () => (options.low ? 'ON' : 'OFF'), () => { options.low = !options.low; }]];
+  if (device.kind === 'touch') rows.unshift(['auto', 'Fire automatically', () => (options.auto ? 'ON' : 'OFF'), () => { options.auto = !options.auto; }]);
   const box = openSheet(`<h2>${playing ? 'Paused' : 'Options'}</h2><div class="set">${rows.map(([k, n]) => `<span id="l-${k}">${n}</span><button type="button" data-k="${k}" aria-labelledby="l-${k}"></button>`).join('')}</div>${device.kind === 'touch' ? '' : CONTROLS}
     <div class="row"><button class="btn main" type="button" data-x>${playing ? 'RESUME' : 'DONE'}</button>${playing ? '<button class="btn" type="button" data-skip>Skip this level</button><button class="btn" type="button" data-work>The work</button><button class="btn" type="button" data-quit>Title</button>' : ''}</div>`, { close });
   const draw = () => rows.forEach(([k, , v]) => { box.querySelector(`[data-k=${k}]`).textContent = v(); });
@@ -116,15 +121,19 @@ $('bmute').onclick = (e) => { toggleMute(); e.currentTarget.blur(); };
 
 // ------------------------------------------------------------------ thumbs
 export function showPad(on) { $('pad').hidden = !(on && (device.kind === 'touch' || view.portrait)); }
+// The stick appears wherever the left thumb lands, and follows if the thumb wanders off it
+const THROW = 52;
 const stick = $('stick');
 let sid = null;
 let org = null;
 const knob = stick.firstElementChild;
+function place() { const r = stick.getBoundingClientRect(); knob.style.left = `${org.x - r.left - knob.offsetWidth / 2}px`; knob.style.top = `${org.y - r.top - knob.offsetHeight / 2}px`; knob.style.bottom = 'auto'; knob.style.margin = '0'; }
 function aim(e) {
   const dx = e.clientX - org.x;
   const dy = e.clientY - org.y;
   const d = Math.hypot(dx, dy);
-  const m = Math.min(d, 46);
+  if (d > THROW * 1.35) { const k = (d - THROW * 1.35) / d; org = { x: org.x + dx * k, y: org.y + dy * k }; place(); }
+  const m = Math.min(d, THROW);
   knob.style.setProperty('--x', `${(dx / (d || 1)) * m}px`);
   knob.style.setProperty('--y', `${(dy / (d || 1)) * m}px`);
   const a = Math.atan2(dy, dx);
@@ -140,14 +149,14 @@ stick.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   sid = e.pointerId;
   try { stick.setPointerCapture(sid); } catch { /* synthetic events have no capture */ }
-  const b = knob.getBoundingClientRect();
-  org = { x: b.left + b.width / 2, y: b.top + b.height / 2 };
-  if (Math.hypot(e.clientX - org.x, e.clientY - org.y) > b.width * 0.75) org = { x: e.clientX, y: e.clientY };
+  org = { x: e.clientX, y: e.clientY };
+  place();
+  knob.classList.add('on');
   device.kind = 'touch';
   aim(e);
 });
 stick.addEventListener('pointermove', (e) => { if (e.pointerId === sid) aim(e); });
-const letGo = (e) => { if (e.pointerId !== sid) return; sid = null; for (const d of ['left', 'right', 'up', 'down']) touch(d, false); knob.style.setProperty('--x', '0px'); knob.style.setProperty('--y', '0px'); };
+const letGo = (e) => { if (e.pointerId !== sid) return; sid = null; for (const d of ['left', 'right', 'up', 'down']) touch(d, false); knob.style.setProperty('--x', '0px'); knob.style.setProperty('--y', '0px'); knob.removeAttribute('style'); knob.classList.remove('on'); };
 stick.addEventListener('pointerup', letGo);
 stick.addEventListener('pointercancel', letGo);
 

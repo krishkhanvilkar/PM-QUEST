@@ -214,7 +214,7 @@ export function street() {
   const ink = '#241018';
   let cx = 1716;
   const word = (t, x, y, k) => { for (const ch of t) { const g = GL[ch]; if (g) { g.forEach((r, j) => [...r].forEach((b, q) => { if (b === '1') s.box(x + q * k, y + j * k, k, k, ink, 0.2); })); x += (g[0].length + 1) * k; } else x += 3 * k; } return x; };
-  word('NOW SHOWING', cx, 264, 2); word('PROOF OF WORK', cx, 284, 3);
+  word('NOW SHOWING', cx, 264, 2); word('COLD START', cx, 284, 3);
   for (let q = 0; q < 35; q++) for (const y of [255, 314]) { s.disc(1696 + q * 12, y, 2.2, 2.2, '#ffe0a0', 2.4); }
   s.light(1898, 290, 320, '#ffd9a0', 1.4, { sy: 0.7, glow: 170 });
   // Foyer doors and posters

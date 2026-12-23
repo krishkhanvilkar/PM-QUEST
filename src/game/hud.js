@@ -5,9 +5,11 @@ import { clamp } from '../core/util.js';
 import { WEAPONS } from './weapons.js';
 import { FULL } from './player.js';
 import { device } from '../core/input.js';
+import { bubble } from './aside.js';
 
 const g = og;
 export function drawHud(world, total) {
+  if (world.aside) { world.aside.hud(); return; }
   if (cam.bars > 8 || world.quiet) return;
   const p = world.player;
   const x = 22;
@@ -15,7 +17,7 @@ export function drawHud(world, total) {
   // Condition of the shirt, which is to say, health
   for (let i = 0; i < FULL / 2; i++) {
     const v = clamp((p.hp - i * 2) / 2);
-    shirt(x + i * 25, y, v);
+    shirt(x + i * 23, y, v);
   }
   const w = WEAPONS[p.weapon];
   text(g, w.name, x, y + 28, { c: w.c, k: 2, shadow: '#05060b' });
@@ -26,6 +28,7 @@ export function drawHud(world, total) {
   if (b && !b.hideBar) bossBar(b);
   if (world.go > 0) { world.go -= 1 / 60; if (Math.floor(world.go * 4) % 2) text(g, 'GO', view.w - 60, VH * 0.42, { c: '#ffe07a', k: 5, align: 'right', shadow: '#05060b' }); }
   if (world.hint) hint(world);
+  if (world.line) { const l = world.line; bubble(l.str, p, clamp(l.t * 8) * clamp((l.life - l.t) * 5)); }
 }
 
 function shirt(x, y, v) {

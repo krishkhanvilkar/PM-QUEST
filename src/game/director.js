@@ -6,8 +6,13 @@ import { sfx } from '../core/audio.js';
 import { options } from '../core/options.js';
 import { WALL } from './cameos-wall.js';
 import { DUNES } from './cameos-dunes.js';
+import { GRAND } from './cameos-grand.js';
 
 const GLYPHS = 'ABCDEFGHJKLMNPRSTUVXYZ0123456789';
+
+// The shows that deserve an open view. They wait for a gap between the buildings and then take it
+const SHOWS = new Set(['duel', 'regent', 'barrel', 'prophet', 'wormriders', 'colossus', 'forest', 'kaiju', 'giant', 'leviathan', 'knight', 'code', 'watcher', 'portal']);
+const SHOW_DEPTH = 0.56;
 
 // Sky flashes stay behind the street, so the fight in front is never washed out
 const sky = { a: 0, c: '#fff' };
@@ -18,8 +23,13 @@ export class Director {
     this.world = world;
     this.art = art.cameo;
     this.own = art.own;
+    this.grand = art.grand;
     this.shared = art;
     this.names = names;
+    this.vistas = world.def?.vistas ?? null;
+    this.shows = names.filter((n) => SHOWS.has(n));
+    this.queue = [];
+    this.showWait = 0.6;
     this.bag = [];
     this.live = [];
     this.wait = 0.4;
@@ -27,22 +37,42 @@ export class Director {
 
   update(dt) {
     this.wait -= dt;
-    if (this.wait <= 0 && this.live.filter((c) => !c.small).length < 4) { this.start(this.next()); this.wait = rand(1.6, 3.2); }
+    this.showWait -= dt;
+    if (this.showWait <= 0 && this.shows.length && !this.live.some((c) => c.show) && this.gap().w > Math.min(430, view.w * 0.46)) { this.queue.length || (this.queue = [...this.shows]); this.start(this.queue.shift()); this.showWait = 1.2; }
+    if (this.wait <= 0 && this.live.filter((c) => !c.small).length < 4) { this.start(this.next()); this.wait = rand(1.4, 2.8); }
     sky.a *= Math.exp(-7 * dt);
     for (const c of this.live) { c.t += dt; c.step?.(dt, c); }
     this.live = this.live.filter((c) => c.t < c.life);
   }
 
+  /** The widest stretch of open sky between the shop fronts right now, in screen pixels. */
+  gap() {
+    if (!this.vistas) return { x: 0, w: view.w };
+    const { period, p, list } = this.vistas;
+    const off = cam.x * p;
+    let best = { x: 0, w: 0 };
+    for (let k = Math.floor(off / period); k <= Math.floor((off + view.w) / period); k++) for (const [a, b] of list) {
+      const x = Math.max(0, a + k * period - off);
+      const w = Math.min(view.w, b + k * period - off) - x;
+      if (w > best.w) best = { x, w };
+    }
+    return best;
+  }
+
+  /** Somewhere the audience can see. */
+  spot() { const q = this.gap(); return q.w < 160 ? rand(0.3, 0.7) * view.w : q.x + q.w * rand(0.42, 0.58); }
+
   next() {
-    if (!this.bag.length) this.bag = [...this.names].sort(() => Math.random() - 0.5);
+    if (!this.bag.length) this.bag = this.names.filter((n) => !SHOWS.has(n)).sort(() => Math.random() - 0.5);
     return this.bag.pop();
   }
 
   start(name) {
     const make = CAMEOS[name];
     if (!make || this.live.some((c) => c.name === name)) return;
+    const show = SHOWS.has(name);
     const c = make(this);
-    this.live.push({ t: 0, name, x0: cam.x, ...c });
+    this.live.push({ t: 0, name, x0: cam.x, ...c, show, p: show && this.vistas ? SHOW_DEPTH : c.p });
   }
 
   draw(g, layer) {
@@ -57,9 +87,10 @@ const W = () => view.w;
 export const CAMEOS = {
   ...WALL,
   ...DUNES,
+  ...GRAND,
   // Something very large out past the harbour, with a spine full of light
   kaiju: (d) => {
-    const from = W() * rand(0.45, 0.8);
+    const from = d.spot() + 60;
     return { layer: 1, p: 0.12, life: 17, draw(g, t, dx, c) {
       const rise = ease(t / 3) * (1 - ease((t - 14) / 3));
       const x = from + dx - t * 9;
@@ -100,7 +131,7 @@ export const CAMEOS = {
   },
   // Someone keeps watch from the corner of a roof
   watcher: (d) => {
-    const x0 = rand(0.25, 0.8) * W();
+    const x0 = d.spot();
     return { layer: 2, p: 0.24, life: 13, draw(g, t, dx) {
       const a = clamp(t) * clamp(13 - t);
       const x = x0 + dx;
@@ -114,7 +145,7 @@ export const CAMEOS = {
   },
   // An old scientist and a very worried boy, late for another dimension
   portal: (d) => {
-    const x0 = rand(0.12, 0.5) * W();
+    const x0 = d.spot() - 140;
     const x1 = x0 + rand(200, 330);
     const y0 = horizon() - rand(170, 230);
     const swirl = (g, x, y, r, t) => { if (r <= 1) return; glow(g, x, y, r * 2, '#5aff6a', 0.7); for (let i = 0; i < 5; i++) { g.strokeStyle = ['#d8ffb0', '#8aff6a', '#3ad84a', '#8aff6a', '#eaffd0'][i]; g.lineWidth = 4; g.beginPath(); for (let k = 0; k < 26; k++) { const q = (k / 26) * TAU * 1.3 + i * 1.26 - t * 6; const s = (r * k) / 26; const X = x + Math.cos(q) * s * 0.62; const Y = y + Math.sin(q) * s; if (k) g.lineTo(X, Y); else g.moveTo(X, Y); } g.stroke(); } };
@@ -173,7 +204,7 @@ export const CAMEOS = {
   },
   // The sky remembers it is only code, and a man in a long coat takes his time about it
   code: (d) => {
-    const x0 = rand(0.1, 0.55) * W();
+    const x0 = d.spot() - 156;
     const cols = Array.from({ length: 26 }, () => ({ s: rand(90, 230), o: rand(500), n: 7 + Math.floor(rand(13)) }));
     return { layer: 1, p: 0.18, life: 11, draw(g, t, dx) {
       const a = clamp(t) * clamp((11 - t) * 1.4);

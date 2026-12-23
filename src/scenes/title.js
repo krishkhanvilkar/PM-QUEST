@@ -7,7 +7,7 @@ import { Scene } from './set.js';
 
 export class Title extends Scene {
   constructor(shared, art) {
-    super(shared, art.layers, { cameos: ['kaiju', 'saucer', 'taxis', 'bombers', 'code', 'incursion', 'portal', 'train', 'timecar', 'lightning'], end() {} });
+    super(shared, art.layers, { cameos: ['duel', 'regent', 'swinger', 'home', 'cycle', 'kaiju', 'saucer', 'taxis', 'bombers', 'code', 'incursion', 'portal', 'train', 'timecar', 'lightning'], end() {} });
     this.art = art;
     this.title = true;
     this.skip = false;
@@ -41,8 +41,8 @@ export class Title extends Scene {
     const x = Math.round(view.w * 0.065);
     const k = view.w < 860 ? 7 : 9;
     const y = Math.round(VH * (view.w < 860 ? 0.13 : 0.12));
-    text(og, 'PROOF', x, y, { k, c: '#fff', shadow: '#05060b' });
-    text(og, 'OF WORK', x, y + k * 9, { k, c: '#f0b83c', shadow: '#05060b' });
-    text(og, 'A playable portfolio by Krish Khanvilkar', x + 2, y + k * 19, { k: 2, c: '#e6e0d2', shadow: '#05060b' });
+    text(og, 'COLD', x, y, { k, c: '#fff', shadow: '#05060b' });
+    text(og, 'START', x, y + k * 9, { k, c: '#f0b83c', shadow: '#05060b' });
+    text(og, 'A founder story you can play. By Krish Khanvilkar', x + 2, y + k * 19, { k: 2, c: '#e6e0d2', shadow: '#05060b' });
   }
 }

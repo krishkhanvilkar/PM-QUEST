@@ -67,7 +67,7 @@ function bus() {
     const red = L('#c22a22');
     s.box(4, 6, 458, 226, (x, y, a, b) => { if ((a < 14 && b < 14 - a) || (a > 444 && b < (a - 444) * 0.9)) return null; const v = (b < 4 ? 1.9 : b > 206 ? 0.45 : 0.85) * (0.75 + 0.45 * fbm(x / 40, y / 22, 3, 4)); return vary(red, v); });
     s.box(4, 106, 458, 20, (x, y, a, b) => vary(L('#e8d8b0'), (0.7 + 0.3 * fbm(x / 30, y / 6, 8, 3)) * (b < 2 ? 1.3 : 1)));
-    letters(s, 34, 109, 'OFFER LETTER DELIVERED DAILY', 2, '#7a1812', 0.1);
+    letters(s, 34, 109, 'WARM INTROS ONLY. NO WALK INS', 2, '#7a1812', 0.1);
     const R = rng(5);
     for (const [y, h] of [[26, 62], [136, 52]]) for (let i = 0; i < 9; i++) {
       const x = 22 + i * 48;
@@ -110,7 +110,7 @@ function props() {
   packAtlas('assets/city/props', list, { width: 1024 });
 }
 
-/** The Backlog: every request anyone ever filed, stacked until it stood up. */
+/** The Slush Pile: every application anyone ever filed, stacked until it stood up. */
 function boss() {
   const W = 400;
   const H = 420;
@@ -161,7 +161,7 @@ function boss() {
   dr.box(4, 20, 140, 46, (x, y, a, b) => vary(L('#6e8286'), (b < 2 || a > 137 ? 1.9 : a < 2 || b > 43 ? 0.35 : 0.85) * (0.75 + 0.4 * fbm(x / 18, y / 12, 9, 4)))); dr.slab(48, 28, 52, 12, '#e8dcc0', { cast: 0 }); letters(dr, 53, 31, 'URGENT', 1, '#a82018'); dr.slab(52, 48, 44, 5, '#d8dce4', { cast: 5 });
   F.push({ name: 'drawer', img: dr.bake({ ambient: [0.62, 0.6, 0.76], steps: 26 }), ox: 74, oy: 20 });
   // The stamp
-  F.push({ name: 'stamp', ox: 74, oy: 166, img: lit(150, 168, (q) => { q.box(60, 0, 30, 34, round('#8a4a2a', 30, 34, 'x')); q.disc(75, 18, 24, 18, (x, y, a, b) => vary(L('#a85a32'), 0.4 + 0.8 * clamp(0.5 + a * 0.5 - b * 0.6))); q.box(64, 32, 22, 70, round('#7a3e22', 22, 70, 'x')); q.box(18, 100, 114, 30, round('#5a2e1c', 114, 30)); q.box(6, 130, 138, 26, round('#8a9098', 138, 26)); q.box(6, 154, 138, 12, '#c8281e', 0.5); letters(q, 21, 136, 'REJECTED', 2, '#2a0c0a'); }, [], { ambient: [0.55, 0.52, 0.66] }) });
+  F.push({ name: 'stamp', ox: 74, oy: 166, img: lit(150, 168, (q) => { q.box(60, 0, 30, 34, round('#8a4a2a', 30, 34, 'x')); q.disc(75, 18, 24, 18, (x, y, a, b) => vary(L('#a85a32'), 0.4 + 0.8 * clamp(0.5 + a * 0.5 - b * 0.6))); q.box(64, 32, 22, 70, round('#7a3e22', 22, 70, 'x')); q.box(18, 100, 114, 30, round('#5a2e1c', 114, 30)); q.box(6, 130, 138, 26, round('#8a9098', 138, 26)); q.box(6, 154, 138, 12, '#c8281e', 0.5); letters(q, 24, 136, 'NO INTRO', 2, '#2a0c0a'); }, [], { ambient: [0.55, 0.52, 0.66] }) });
   packAtlas('assets/city/boss', F, { width: 1024 });
 }
 

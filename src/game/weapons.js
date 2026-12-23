@@ -6,17 +6,20 @@ import { overlap, clamp } from '../core/util.js';
 
 export const WEAPONS = {
   draft: { name: 'DRAFT', rate: 0.115, speed: 1050, dmg: 1, c: '#7cf5d8', len: 24, kick: 1.2, sound: 'shot' },
-  pivot: { name: 'PIVOT', rate: 0.17, speed: 960, dmg: 1, c: '#ffd24a', len: 20, fan: [-0.2, -0.07, 0.07, 0.2], kick: 2, sound: 'spread', time: 16 },
-  first: { name: 'FIRST PRINCIPLES', rate: 0.3, speed: 1700, dmg: 3, c: '#ff7ad0', len: 90, pierce: true, kick: 3, wide: 4, sound: 'laser', time: 16 },
-  ship: { name: 'SHIP IT', rate: 0.5, speed: 620, dmg: 4, c: '#ff8a3a', len: 16, blast: 96, seek: true, kick: 4, wide: 7, sound: 'rocket', time: 16 },
+  pivot: { name: 'PIVOT', rate: 0.17, speed: 960, dmg: 1, c: '#ffd24a', len: 20, fan: [-0.2, -0.07, 0.07, 0.2], kick: 2, sound: 'spread', time: 22 },
+  first: { name: 'FIRST PRINCIPLES', rate: 0.3, speed: 1700, dmg: 3, c: '#ff7ad0', len: 90, pierce: true, kick: 3, wide: 4, sound: 'laser', time: 22 },
+  ship: { name: 'SHIP IT', rate: 0.5, speed: 620, dmg: 4, c: '#ff8a3a', len: 16, blast: 96, seek: true, kick: 4, wide: 7, sound: 'rocket', time: 22 },
 };
+
+/** Shoulder to muzzle: anybody standing inside the length of the rifle is hit, not missed. */
+const BARREL = 92;
 
 /** Fire from (x, y) along angle a (y up is negative). */
 export function fire(world, key, x, y, a) {
   const w = WEAPONS[key];
   for (const f of w.fan ?? [0]) {
     const q = a + f;
-    world.shots.push({ w, x, y, px: x, py: y, vx: Math.cos(q) * w.speed, vy: Math.sin(q) * w.speed, life: 1.15, hits: w.pierce ? new Set() : null });
+    world.shots.push({ w, x, y, px: x, py: y, vx: Math.cos(q) * w.speed, vy: Math.sin(q) * w.speed, life: 1.15, fresh: true, hits: w.pierce ? new Set() : null });
   }
   light(x, y, 74, w.c, 0.09);
   sfx(w.sound);
@@ -33,11 +36,16 @@ export function updateShots(world, dt) {
     s.x += s.vx * dt;
     s.y += s.vy * dt;
     const box = { x: Math.min(s.px, s.x) - 4, y: Math.min(s.py, s.y) - 4 - (s.w.wide ?? 0), w: Math.abs(s.x - s.px) + 8, h: Math.abs(s.y - s.py) + 8 + (s.w.wide ?? 0) * 2 };
+    const [bx, by] = s.fresh ? [s.px - (s.vx / s.w.speed) * BARREL, s.py - (s.vy / s.w.speed) * BARREL] : [s.px, s.py];
+    s.fresh = false;
+    const near = { x: Math.min(bx, box.x), y: Math.min(by, box.y), w: 0, h: 0 };
+    near.w = Math.max(bx, box.x + box.w) - near.x;
+    near.h = Math.max(by, box.y + box.h) - near.y;
     let gone = s.life <= 0 || s.x < cam.x - 60 || s.x > cam.x + view.w + 60 || s.y < cam.y - 60;
     for (const f of foes) {
       if (gone && !s.w.pierce) break;
       if (f.dead || f.ghost || s.hits?.has(f)) continue;
-      const hb = f.hurtboxes?.().find((b) => overlap(box, b)) ?? (f.hurtboxes ? null : overlap(box, f.box()) && f.box());
+      const hb = f.hurtboxes?.().find((b) => overlap(near, b)) ?? (f.hurtboxes ? null : overlap(near, f.box()) && f.box());
       if (!hb) continue;
       if (hb.armour) { sparks(s.x, s.y, 3, { c: '#cfd8e8' }); sfx('clink'); gone = true; break; }
       f.hurt(s.w.dmg, s, world);
@@ -97,7 +105,7 @@ export function drawShots(g, world) {
 }
 
 /** Enemy fire: slow, bright, always the same warm red so it reads at a glance. */
-export function foeShot(world, x, y, a, { v = 270, r = 7, c = '#ff4a5a', kind = 'orb', grav = 0, life = 5 } = {}) {
+export function foeShot(world, x, y, a, { v = 215, r = 7, c = '#ff4a5a', kind = 'orb', grav = 0, life = 5 } = {}) {
   world.danger.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r, c, kind, grav, life, t: 0 });
 }
 
@@ -111,7 +119,7 @@ export function updateDanger(world, dt) {
     d.vy += d.grav * dt;
     d.x += d.vx * dt;
     d.y += d.vy * dt;
-    const r = d.r * 0.7;
+    const r = d.r * 0.5;
     if (overlap({ x: d.x - r, y: d.y - r, w: r * 2, h: r * 2 }, pb)) { if (player.hurt(world, d.x)) { danger.splice(i, 1); sparks(d.x, d.y, 8, { c: d.c }); } continue; }
     if (d.life <= 0 || d.x < cam.x - 90 || d.x > cam.x + view.w + 90 || d.y > world.floor || d.y < cam.y - 200) { if (d.y > world.floor) sparks(d.x, world.floor, 3, { c: d.c, v: 120 }); danger.splice(i, 1); }
   }

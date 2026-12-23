@@ -8,6 +8,7 @@ import { letters } from '../lib/letters.mjs';
 import { packAtlas } from '../lib/atlas.mjs';
 import { carve, relief } from '../lib/sculpt.mjs';
 import { sprite } from '../lib/paintbox.mjs';
+import { mark, sign } from '../lib/seedr.mjs';
 
 const H = 620; const G = 500;
 
@@ -55,12 +56,13 @@ function room() {
   const s = new Scene(W, H);
   const wall = (x, y) => vary(L('#f0e2cc'), 0.86 + 0.12 * fbm(x / 70, y / 50, 5, 4) + 0.03 * hash2(x, y, 2));
   const br = brick('#b86a48', { seed: 4 });
+  const slate = (x, y) => vary(L('#17383c'), (0.8 + 0.16 * fbm(x / 60, y / 40, 5, 4)) * (x % 78 < 2 ? 0.55 : 1));
   const holes = [];
-  for (let x = 310; x < 1250; x += 236) holes.push([x, 128, 212, 268]);
+  for (let x = 782; x < 1250; x += 236) holes.push([x, 128, 212, 268]);
   for (let x = 1840; x < 2180; x += 236) holes.push([x, 128, 212, 268]);
   holes.push([2400, 96, 760, 350]);
   const glass = (X, Y) => holes.find(([x, y, w, h]) => X >= x && X < x + w && Y >= y && Y < y + h);
-  s.box(0, 40, W, G - 40, (X, Y) => { if (glass(X, Y)) return null; const b = (X > 1250 && X < 1840) || X < 290 ? br : wall; const q = b(X, Y); return Y > 456 ? vary(L('#6a4a38'), (Y < 459 ? 1.8 : 0.9) * (X % 90 < 2 ? 0.5 : 1)) : vary(q, 0.94 - 0.24 * smooth(150, 44, Y)); });
+  s.box(0, 40, W, G - 40, (X, Y) => { if (glass(X, Y)) return null; const b = (X > 1250 && X < 1840) || X < 290 ? br : X < 760 ? slate : wall; const q = b(X, Y); return Y > 456 ? vary(L('#6a4a38'), (Y < 459 ? 1.8 : 0.9) * (X % 90 < 2 ? 0.5 : 1)) : vary(q, 0.94 - 0.24 * smooth(150, 44, Y)); });
   // Frames, with the light catching their right-hand edges
   for (const [x, y, w, h] of holes) {
     const f = '#2e3440'; s.box(x - 5, y - 5, w + 10, 5, f).box(x - 5, y, 5, h, f).box(x + w, y, 5, h, f); s.slab(x - 10, y + h, w + 20, 9, '#d8c4a4', { cast: 8 });
@@ -75,22 +77,27 @@ function room() {
   // 1. The lift
   s.slab(70, 206, 188, 294, '#8a929e', { cast: 8 }); s.box(92, 236, 144, 264, (X, Y, a, b) => vary(L('#c8a070'), (0.5 + 0.5 * Math.sin((a / 144) * 3.1)) * (1.1 - b / 700) * (a % 36 < 1 ? 0.6 : 1)));
   s.box(98, 250, 132, 120, (X, Y, a, b) => vary(L('#9ab0c0'), 0.7 + 0.3 * Math.sin((a + b) / 26))); s.box(96, 384, 136, 5, '#f0d8a8'); s.light(164, 262, 180, '#ffe8b8', 1, { glow: 90 });
-  s.box(118, 214, 92, 15, '#14161c'); letters(s, 133, 218, 'FLOOR 25', 1, '#ffb040', 2);
+  s.box(118, 214, 92, 15, '#14161c'); letters(s, 136, 218, 'SEEDR 25', 1, '#ffb040', 2);
   s.slab(268, 340, 15, 38, '#c8ccd4'); s.disc(275, 351, 4, 4, '#ffd060', 1.5); s.disc(275, 366, 4, 4, '#8a909a');
   letters(s, 34, 130, 'GOOD MORNING', 3, '#fff2dc', 0.15);
+  // The first thing anybody sees
+  sign(s, 330, 160, 118, 10, { glow: 0.3, halo: 0 });
+  letters(s, 330, 290, 'WHAT YOU HAVE SHIPPED OPENS THE DOOR', 2, '#d8f4e8', 0.4);
+  letters(s, 330, 310, 'NOT THE DECK. NOT THE NETWORK.', 1, '#8ac8b8', 0.4);
   plant(s, 34, 494, { r: 36, h: 92, seed: 3, pot: '#c8603a', c: '#3a7a48' });
 
   // 2. Coffee, the actual infrastructure
   s.slab(440, 398, 300, 102, wood('#7a4a30', 4), { cast: 0 }); s.slab(430, 388, 320, 13, '#f0e8d8', { cast: 9 }); for (let i = 0; i < 9; i++) s.box(448 + i * 33, 412, 27, 80, (X, Y, a, b) => vary(L('#2a6a68'), (b % 12 < 1 ? 0.6 : 1) * (a > 24 ? 1.5 : 0.85)));
   s.slab(470, 328, 92, 60, '#c8ccd4', { cast: 0 }); s.box(478, 336, 76, 18, '#2a2e38'); letters(s, 486, 341, 'UPTIME 100', 1, '#7cf5c8', 1.5); for (const x of [490, 526]) { s.box(x, 360, 9, 10, '#3a3e48'); s.box(x - 1, 376, 11, 11, '#f4f0e4'); }
   for (let i = 0; i < 6; i++) s.box(590 + i * 15, 375, 11, 13, ['#f4f0e4', '#e8a03a', '#c8503a', '#2a7a7a'][i % 4]); s.box(690, 352, 34, 36, (X, Y, a, b) => (b < 8 ? L('#7a4a30') : vary(L('#d8eaf0'), 0.8))); for (let i = 0; i < 9; i++) s.disc(697 + (i % 3) * 10, 366 + Math.floor(i / 3) * 8, 4, 4, '#c8843a');
-  s.slab(560, 60, 170, 44, '#241a1e', { cast: 0 }); neon(s, 574, 72, 'CHAI FIRST', '#ffb040', { k: 2, r: 70, i: 0.8 });
+  s.slab(560, 58, 170, 44, '#241a1e', { cast: 0 }); neon(s, 574, 70, 'CHAI FIRST', '#ffb040', { k: 2, r: 70, i: 0.8 });
 
   // 3. The board (brick wall): what the pages were for
   s.slab(1290, 150, 300, 178, '#f6f4ec', { cast: 8 }); s.box(1284, 144, 312, 6, '#8a929e').box(1284, 328, 312, 7, '#8a929e');
   letters(s, 1306, 162, 'TODAY', 2, '#c8402a'); for (const [i, t] of ['TALK TO USERS', 'WRITE IT DOWN', 'SHIP IT', 'TALK TO USERS'].entries()) { s.box(1308, 188 + i * 17, 8, 8, '#2a3a4a').box(1310, 190 + i * 17, 4, 4, i < 3 ? '#2ab070' : '#f6f4ec'); letters(s, 1324, 189 + i * 17, t, 1, '#2a3a4a'); }
   for (let i = 0; i < 15; i++) { const x = 1436 + (i % 5) * 29; const y = 164 + Math.floor(i / 5) * 32; s.box(x, y, 23, 22, (X, Y, a, b) => vary(L(['#ffe06a', '#ff9a7a', '#8ae0c0', '#9ac8ff'][(i * 3) % 4]), b > 19 ? 0.7 : 1)); for (let k = 0; k < 3; k++) s.box(x + 3, y + 5 + k * 5, 10 + (i * k) % 7, 1, '#4a4a4a'); }
   s.line(1440, 280, 1575, 252, '#c8402a', { w: 2 }); s.line(1440, 300, 1480, 294, '#2a6ac8', { w: 2 }); s.line(1480, 294, 1575, 262, '#2a6ac8', { w: 2 }); letters(s, 1306, 268, 'WHAT WOULD MAKE', 1, '#5a6a7a'); letters(s, 1306, 280, 'THIS OBVIOUS?', 1, '#5a6a7a'); letters(s, 1306, 304, 'PAGE 1 OF 25', 1, '#c8402a');
+
   // Books, mostly read
   s.slab(1640, 130, 176, 370, wood('#6a4028', 7), { cast: 8 }); for (let r = 0; r < 6; r++) { s.box(1648, 138 + r * 60, 160, 53, '#2a1a14'); let x = 1650; let i = 0; while (x < 1800) { const w = 6 + Math.floor(hash2(i, r, 3) * 8); const h = 32 + Math.floor(hash2(i, r, 5) * 17); if (hash2(i, r, 8) > 0.13) s.box(x, 191 + r * 60 - h, w, h, (X, Y, a, b) => vary(L(['#c8402a', '#2a6a78', '#e0b050', '#5a3a6a', '#e8dcc0', '#3a7a48', '#22304a'][Math.floor(hash2(i, r, 9) * 7)]), (a > w - 2 ? 1.6 : a < 1 ? 0.5 : 0.95) * (b === 6 || b === h - 7 ? 1.7 : 1))); x += w + 1; i++; } }
   plant(s, 1700, 128, { r: 20, h: 26, seed: 6 });
@@ -102,9 +109,10 @@ function room() {
   // 5. Between here and the corner
   plant(s, 2250, 494, { r: 40, h: 120, seed: 9, pot: '#e8dcc8', c: '#2f7044' }); s.slab(2216, 170, 128, 96, '#2a1c18', { cast: 6 }); s.box(2224, 178, 112, 80, (X, Y, a, b) => { const d = Math.hypot(a - 56, b - 66); return b > 62 ? vary(L('#8a4a2c'), 0.7 + 0.5 * noise2(a / 9, b / 3, 3)) : d < 32 && b < 62 ? L('#fff0c0') : vary(L(b < 24 ? '#c84a3a' : b < 44 ? '#e8804a' : '#ffb860'), 1); }); s.box(2278, 214, 4, 28, '#1a0c10').disc(2280, 212, 3, 3, '#1a0c10');
 
-  // 6. The corner
+  // 6. The corner, with the name on the glass
+  sign(s, 2692, 150, 84, 7, { c: '#17383c', glow: 0.3, halo: 0 });
   s.slab(2700, 420, 270, 12, wood('#b0744a', 12), { cast: 10 }); for (const x of [2712, 2948]) s.box(x, 432, 9, 68, (X, Y, a) => vary(L('#2e3440'), a > 6 ? 1.7 : 0.8)); s.slab(2856, 432, 88, 60, wood('#8a5a38', 13), { cast: 0 }); for (const y of [450, 470]) s.box(2892, y, 16, 3, '#f0d8a0');
-  s.slab(2764, 350, 104, 62, '#1c2230', { cast: 0 }); s.box(2768, 354, 96, 54, '#f4f0e4', 0.4); letters(s, 2776, 362, 'SEEDR', 2, '#2a3a4a'); letters(s, 2776, 382, 'PROOF OF WORK,', 1, '#5a6a7a'); letters(s, 2776, 392, 'NOT DECKS', 1, '#5a6a7a'); s.box(2808, 412, 14, 8, '#3a4250');
+  s.slab(2764, 350, 104, 62, '#1c2230', { cast: 0 }); s.box(2768, 354, 96, 54, '#f4f0e4', 0.4); sign(s, 2774, 358, 34, 2, { c: '#17383c', glow: 0.6, halo: 0 }); letters(s, 2776, 396, 'ONE LINK.', 1, '#5a6a7a'); s.box(2808, 412, 14, 8, '#3a4250');
   s.box(2888, 398, 50, 22, '#f4f0e4'); for (let i = 0; i < 7; i++) s.box(2888, 399 + i * 3, 50, 1, '#b8b0a0'); s.box(2726, 402, 16, 18, '#c8503a'); s.box(2742, 406, 4, 8, '#c8503a'); plant(s, 2958, 418, { r: 14, h: 22, seed: 14 });
   plant(s, 3090, 494, { r: 44, h: 130, seed: 17, pot: '#c8603a', c: '#3a7a48' }); plant(s, 2440, 494, { r: 30, h: 70, seed: 21, pot: '#2a6a68', c: '#3a7a48' });
   bulbs(s, 300, 96, 1240, 96, { n: 26, sag: 18 });
@@ -142,6 +150,13 @@ function props() {
     s.box(28, 60, 144, 256, (X, Y, a, b) => vary(L('#e8c890'), (0.6 + 0.5 * Math.sin((a / 144) * 3.1)) * (a % 36 < 1 ? 0.6 : 1) * (1.1 - b / 600)), 0.35); s.box(28, 200, 144, 5, '#fff0c8', 0.5); s.box(50, 60, 100, 5, '#fffbe8', 2); s.box(180, 180, 9, 26, '#e0b060').disc(184, 188, 2, 2, '#ff5a3a', 2).disc(184, 197, 2, 2, '#5a4a3a'); s.box(24, 56, 4, 260, '#f0d090').box(172, 56, 4, 260, '#6a4424');
   });
   put('door', 72, 256, 0, 256, (s) => { s.box(0, 0, 72, 256, (X, Y, a, b) => vary(L('#c8984e'), (0.6 + 0.35 * fbm(X / 3, Y / 60, 5, 3)) * (a > 69 ? 1.6 : a < 2 ? 0.5 : 1))); for (let r = 0; r < 5; r++) for (const d of [0, 1]) { const cy = 34 + r * 50; s.line(8 + d * 56, cy - 18, 36, cy, '#7a5224', { w: 2 }); s.line(8 + d * 56, cy + 18, 36, cy, '#ffe0a0', { w: 1 }); } s.box(5, 5, 62, 2, '#ffe0a0').box(5, 249, 62, 2, '#7a5224'); });
+  // Somebody left a suit out here. Pressed
+  for (const full of [1, 0]) put(full ? 'stand1' : 'stand0', 90, 210, 45, 208, (s) => {
+    s.box(43, 6, 4, 196, (X, Y, a) => vary(L('#c89a50'), a > 2 ? 1.7 : 0.7)); s.disc(45, 6, 5, 5, '#ffe0a0', 0.4); s.box(24, 200, 42, 6, '#8a6428'); s.line(20, 34, 45, 22, '#d8aa5a', { w: 3 }); s.line(70, 34, 45, 22, '#d8aa5a', { w: 3 });
+    if (!full) return;
+    s.box(14, 28, 62, 112, (X, Y, a, b) => { const hw = b < 12 ? 12 + b * 1.5 : 30 - 5 * Math.sin((b / 112) * 3.1); const d = a - 31; if (Math.abs(d) > hw) return null; const v = 26 - b * 0.42; if (b < 60 && Math.abs(d) < v * 0.5) return Math.abs(d) < 2.4 && b > 5 ? L('#14151e') : vary(L('#f0f0f6'), 0.9 - b / 200); if (b < 62 && Math.abs(d) < v * 0.5 + 6) return vary(L('#3a3e54'), d > 0 ? 1.4 : 0.8); return vary(L('#1c1e2c'), 0.7 + 0.8 * Math.max(0, d / 30) + (Math.abs(Math.abs(d) - 20) < 1 ? -0.3 : 0)); });
+    s.box(24, 140, 40, 34, (X, Y, a) => (a > 18 && a < 21 ? null : vary(L('#181a26'), 0.7 + a / 60)));
+  });
   put('steel', 72, 264, 0, 264, (s) => { s.box(0, 0, 72, 264, (X, Y, a, b) => vary(L('#b8c0cc'), (0.62 + 0.4 * fbm(X / 2, Y / 90, 5, 3)) * (a > 69 ? 1.6 : a < 2 ? 0.5 : 1) * (1.05 - b / 900))); s.box(12, 0, 2, 264, '#8a94a4').box(58, 0, 2, 264, '#e8eef8'); });
   put('desk', 240, 100, 120, 98, (s) => { s.slab(0, 28, 240, 11, wood('#b8804e', 3), { cast: 8 }); for (const x of [10, 220]) s.box(x, 39, 8, 60, (X, Y, a) => vary(L('#2e3440'), a > 5 ? 1.8 : 0.8)); s.box(24, 39, 192, 34, (X, Y, a, b) => vary(L('#e0d4bc'), 0.8 - b / 120)); for (const x of [40, 130]) { s.box(x, 0, 64, 25, (X, Y, a, b) => vary(L('#3a4250'), b < 2 || a > 61 ? 1.8 : 0.8)); s.box(x + 28, 9, 8, 8, '#7cf5c8', 0.8); } s.box(206, 17, 9, 11, '#c8503a'); s.box(112, 21, 12, 7, '#ffe06a'); });
   put('printer', 90, 100, 45, 98, (s) => { s.box(4, 26, 82, 74, (X, Y, a, b) => vary(L('#d8dce4'), (a > 76 ? 1.3 : a < 3 ? 0.5 : 0.85) * (b < 2 ? 1.4 : b % 24 < 2 ? 0.55 : 1))); s.box(12, 8, 66, 20, '#b8bec8'); s.box(18, 34, 28, 10, '#1c2a34'); letters(s, 20, 36, 'OK', 1, '#7cf5c8', 1.5); s.box(24, 0, 42, 10, '#fffdf4'); });

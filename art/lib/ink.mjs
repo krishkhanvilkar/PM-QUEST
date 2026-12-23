@@ -27,16 +27,18 @@ export function spline(pts, n = 7) {
 }
 
 export class Ink extends Img {
-  constructor(w, h, ox, oy) {
-    super(w, h);
-    this.ox = ox;
-    this.oy = oy;
+  /** k draws the same figure larger without larger pixels. */
+  constructor(w, h, ox, oy, k = 1) {
+    super(Math.ceil(w * k), Math.ceil(h * k));
+    this.ox = ox * k;
+    this.oy = oy * k;
+    this.k = k;
   }
 
   /** Pixels covered by a polygon given in body space. */
   mask(poly) {
     const m = new Uint8Array(this.w * this.h);
-    const p = poly.map(([x, y]) => [this.ox + x, this.oy - y]);
+    const p = poly.map(([x, y]) => [this.ox + x * this.k, this.oy - y * this.k]);
     const ys = p.map((q) => q[1]);
     const y0 = Math.max(0, Math.floor(Math.min(...ys)));
     const y1 = Math.min(this.h - 1, Math.ceil(Math.max(...ys)));
@@ -75,10 +77,10 @@ export class Ink extends Img {
   }
 
   dot(x, y, c, clip) {
-    const a = Math.floor(this.ox + x);
-    const b = Math.floor(this.oy - y);
-    if (clip && !clip[b * this.w + a]) return;
-    this.set(a, b, col(c));
+    const a = Math.floor(this.ox + x * this.k);
+    const b = Math.floor(this.oy - y * this.k);
+    const n = Math.max(1, Math.round(this.k));
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (!clip || clip[(b + j) * this.w + a + i]) this.set(a + i, b + j, col(c));
   }
 
   /** A tapering brush line between two points, bowed sideways by bend. */
@@ -88,7 +90,7 @@ export class Ink extends Img {
     const nx = -(b[1] - a[1]) / len;
     const ny = (b[0] - a[0]) / len;
     const P = (t) => { const k = 4 * t * (1 - t) * bend; return [a[0] + (b[0] - a[0]) * t + nx * k, a[1] + (b[1] - a[1]) * t + ny * k]; };
-    if (Math.max(w, w1) <= 1) { for (let i = 0; i <= n; i++) this.dot(...P(i / n), c, clip); return; }
+    if (Math.max(w, w1) * this.k <= 1) { for (let i = 0; i <= n; i++) this.dot(...P(i / n), c, clip); return; }
     const A = [];
     const B = [];
     for (let i = 0; i <= n; i++) { const t = i / n; const q = P(t); const h = (w + (w1 - w) * t) / 2; A.push([q[0] + nx * h, q[1] + ny * h]); B.push([q[0] - nx * h, q[1] - ny * h]); }

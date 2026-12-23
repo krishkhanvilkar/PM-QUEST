@@ -1,18 +1,21 @@
 // The ending. A lift where no lift should be, three worlds going past the glass, and a clean cuff.
 import { cam, view, VH, g, og, glow, flash } from '../core/view.js';
+import { hit, held, device } from '../core/input.js';
 import { dust, paper } from '../core/fx.js';
 import { sfx, play } from '../core/audio.js';
 import { text, measure } from '../core/text.js';
 import { image } from '../core/assets.js';
 import { clamp, ease, lerp } from '../core/util.js';
 import { Scene, loadLayers, Atlas, wait, over } from './set.js';
-import { drawFace } from './intro.js';
+import { drawFace } from './face.js';
 
 const FLOOR = 514;
 const STOREY = 660;
 const SLAB = 120;
 const LIFT = 900;
 const LOW = 50;
+const WAIT = LIFT - 172;
+const STAND = LIFT - 122;
 const DESK = 2620;
 
 export async function loadOutro() {
@@ -22,18 +25,21 @@ export async function loadOutro() {
     image('assets/dunes/ground.png'), image('assets/office/ground.png'), image('assets/office/cabin.png'),
     Atlas.load('assets/office/props'), Atlas.load('assets/office/wrist'), Atlas.load('assets/night/face'),
     Atlas.load('assets/city/foes'), Atlas.load('assets/wall/foes'), Atlas.load('assets/dunes/foes'),
-    Promise.all([['dunes', 'THE DUNES'], ['wall', 'THE WALL'], ['city', 'THE CITY'], ['office', 'THE OFFICE']].map(async ([id, name]) => ({ name, sky: await image(`assets/${id}/sky.png`), far: await image(`assets/${id}/far.png`), near: id === 'office' ? null : await image(`assets/${id}/near.png`) })))]);
+    Promise.all([['dunes', 'THE DUNES'], ['wall', 'THE WALL'], ['city', 'THE CITY'], ['office', 'SEEDR']].map(async ([id, name]) => ({ name, sky: await image(`assets/${id}/sky.png`), far: await image(`assets/${id}/far.png`), near: id === 'office' ? null : await image(`assets/${id}/near.png`) })))]);
   return { desert, office, sand, boards, cabin, props, wrist, face, foes: { city, wall, dunes }, views };
 }
 
 export class Outro extends Scene {
-  constructor(shared, art, end) {
+  /** `straight` starts him already waiting at the lift. */
+  constructor(shared, art, end, { straight = false } = {}) {
     super(shared, art.desert, { end, floor: FLOOR });
     this.art = art;
     this.set = 'desert';
     this.door = 0;
     this.p = 0;
-    this.he = { sheet: shared.hero[3], frame: 'stroll0', x: 470, y: FLOOR, dir: 1 };
+    this.he = { sheet: shared.hero[3], frame: 'stroll0', x: straight ? WAIT : 470, y: FLOOR, dir: 1 };
+    this.straight = straight;
+    this.coat = 'stand1';
     this.actors.push(this.he);
     cam.x = this.he.x - view.w * 0.34;
     play('none', 0);
@@ -68,10 +74,10 @@ export class Outro extends Scene {
     this.focus = 0.34;
     cam.tz = 1.08;
     yield* over(1.2, (u) => { cam.fade = 1 - u; });
-    yield* this.walkTo(LIFT - 148, 105, 'stroll', null);
-    he.frame = 'rest';
+    if (!this.straight) yield* this.walkTo(WAIT, 105, 'stroll', null);
     cam.tz = 1.25;
-    yield* wait(0.55);
+    yield* this.linger();
+    yield* this.dress();
     sfx('ding');
     this.lamp = 1;
     yield* wait(0.35);
@@ -79,12 +85,45 @@ export class Outro extends Scene {
     yield* over(0.8, (u) => { this.door = ease(u); });
     yield* wait(0.35);
     he.inside = true;
-    yield* this.walkTo(LIFT, 92, 'stroll', null);
-    yield* this.pose(['stand', 0.3]);
+    yield* this.walkTo(LIFT, 92, 'walk', 'heel');
+    yield* this.pose(['stand', 0.25], ['far0', 0.35, 'cuff'], ['far1', 0.45], ['stand', 0.2]);
     yield* over(0.8, (u) => { this.door = 1 - ease(u); });
     sfx('ding');
     yield* wait(0.3);
     yield* over(0.35, (u) => { cam.fade = u; });
+  }
+
+  /** Waiting, but as if it were his idea. Ends when the player says so, or when the lift gives in. */
+  *linger() {
+    const { he } = this;
+    let go = false;
+    const tap = (e) => { if (!e.target.closest?.('button,a')) go = true; };
+    addEventListener('pointerdown', tap);
+    this.asks = true;
+    this.waited = 0;
+    const idle = [['rest', 0.9], ['time0', 0.35], ['time1', 0.9, 'THE LIFT IS LATE.'], ['rest', 0.6], ['hair', 0.3], ['hair2', 0.45], ['rest', 0.8], ['coin0', 0.3], ['coin1', 0.5], ['coin0', 0.3], ['coin1', 0.5], ['rest', 0.7], ['brush0', 0.3], ['brush1', 0.35], ['rest', 0.9], ['yawn0', 0.35], ['yawn1', 0.7], ['rest', 1.2]];
+    done: for (const [f, s, line] of idle) {
+      he.frame = f;
+      if (line) this.say(line, { at: he, life: 1.7, k: 2, me: true });
+      for (let t = 0; t < s;) { const dt = yield; t += dt; this.waited += dt; if (this.waited > 0.7 && (go || held.right || hit.jump || hit.fire || hit.ok)) break done; }
+    }
+    removeEventListener('pointerdown', tap);
+    this.asks = false;
+    this.waited = null;
+    he.frame = 'stand';
+  }
+
+  /** One jacket, one swing. The street stays outside it. */
+  *dress() {
+    const { he, shared } = this;
+    yield* this.walkTo(STAND - 34, 80, 'stroll', null);
+    yield* this.pose(['gaze', 0.45], ['catch', 0.22, 'cuff']);
+    this.coat = 'stand0';
+    sfx('slide');
+    this.swirl = 0;
+    for (let i = 0; i < 8; i++) { he.frame = `spin${i}`; if (i === 4) { he.sheet = shared.suit; } if (i >= 4) he.frame = i < 6 ? 'arm0' : 'arm1'; if (i === 3) dust(he.x, FLOOR, 7, { v: 90, r: 12, c: '224,160,100' }); yield* over(0.075, (u) => { this.swirl = (i + u) / 8; }); }
+    this.swirl = null;
+    yield* this.pose(['arm1', 0.2], ['shrug0', 0.22, 'cuff'], ['shrug1', 0.3], ['stand', 0.2], ['lapel0', 0.28, 'cuff'], ['lapel1', 0.42], ['stand', 0.25], ['cuff0', 0.35, 'cuff'], ['cuff1', 0.5], ['hair', 0.25], ['hair2', 0.35], ['stand', 0.35]);
   }
 
   // ---------------------------------------------------------------- up
@@ -93,22 +132,21 @@ export class Outro extends Scene {
     this.set = 'ride';
     this.focus = null;
     this.rise = 0;
-    this.worn = [he.sheet, 'stand'];
+    this.worn = [this.shared.suit, 'stand'];
     cam.x = 0; cam.y = 0; cam.zoom = 1.12; cam.tz = 1.5; cam.fx = view.w / 2; cam.fy = 516 - LOW;
     play('office', 0);
     yield* over(0.4, (u) => { cam.fade = 1 - u; });
-    const change = [[this.shared.hero[0], 'stand'], [this.shared.suit, 'stand'], [this.shared.suit, 'stand']];
+    const habit = [[['lean0', 0.5], ['lean1', 0.9]], [['neck0', 0.4], ['stand', 0.2], ['tie0', 0.3], ['tie1', 0.35]], [['button', 0.4], ['stand', 0.15]]];
     for (let k = 0; k < 3; k++) {
-      yield* over(k ? 0.85 : 1.1, () => { this.rise = k + 0.02 * Math.sin(this.t); });
-      this.next = change[k];
+      const bob = () => { this.rise = k + 0.02 * Math.sin(this.t); };
+      yield* over(0.35, bob);
+      for (const [f, s] of habit[k]) { this.worn = [this.shared.suit, f]; if (f !== 'stand') sfx('cuff'); yield* over(s, bob); }
       sfx('far');
-      yield* over(1.5, (u) => { this.rise = k + ease(u); });
-      this.worn = change[k];
-      this.next = null;
+      yield* over(1.4, (u) => { this.rise = k + ease(u); });
       this.rise = k + 1;
-      if (k === 1) { sfx('cuff'); for (const [f, s] of [['button', 0.4], ['stand', 0.15]]) { this.worn = [this.shared.suit, f]; yield* wait(s); } }
     }
-    for (const [f, s, snd] of [['tie0', 0.3, 'cuff'], ['tie1', 0.35], ['stand', 0.25]]) { this.worn = [this.shared.suit, f]; if (snd) sfx(snd); yield* wait(s); }
+    this.worn = [this.shared.suit, 'stand'];
+    yield* wait(0.3);
     // Close: the face, then the wrist
     cam.zoom = cam.tz = 1; cam.fx = null;
     this.face = { t: 0, name: 'suit' };
@@ -136,13 +174,13 @@ export class Outro extends Scene {
     this.set = 'office';
     this.layers = art.office;
     this.door = 0;
-    cam.x = 0; cam.y = 80; cam.zoom = cam.tz = 1.2;
+    cam.x = 0; cam.y = 80; cam.zoom = cam.tz = 1.07;
     const mk = (sheet, frame, x, dir, o = {}) => ({ sheet, frame, x, y: FLOOR - 8, dir, ...o });
     const C = shared.crowd;
-    // Same people. Better Tuesday
+    // The people from downstairs work here now. Same people, better Tuesday
     this.back = [
-      mk(art.foes.city, 'suit_work', 640, -1, { mug: 1 }), mk(C, 'uncle', 716, -1, { n: 2, r: 0.5 }), mk(C, 'cat', 930, 1, { n: 2, r: 0.8 }), mk(C, 'you2', 1080, -1, { n: 2, r: 1 }),
-      mk(art.foes.wall, 'guard_work', 1410, -1), mk(C, 'you1', 1500, -1, { n: 2, r: 0.9 }), mk(C, 'sleuth', 1690, 1, { n: 2, r: 0.5 }), mk(art.foes.dunes, 'raider_work', 1880, 1), mk(C, 'marine', 2160, -1, { n: 2, r: 0.7 }), mk(C, 'rocker', 2330, -1, { n: 4, r: 6 })];
+      mk(art.foes.city, 'suit_work', 640, -1, { mug: 1 }), mk(C, 'uncle', 716, -1, { n: 2, r: 0.5 }), mk(C, 'cat', 930, 1, { n: 2, r: 0.8 }), mk(C, 'isha', 1090, -1, { n: 2, r: 0.7, see: 4 }),
+      mk(art.foes.wall, 'guard_work', 1410, -1), mk(C, 'stapler', 1520, -1, { n: 2, r: 0.7 }), mk(C, 'sleuth', 1690, 1, { n: 2, r: 0.5 }), mk(art.foes.dunes, 'raider_work', 1880, 1), mk(C, 'maya', 2150, -1, { n: 2, r: 0.6, see: 5 }), mk(C, 'rocker', 2330, -1, { n: 4, r: 6 }), mk(C, 'noor', 262, 1, { n: 2, r: 0.5, see: 4 }), mk(C, 'marine', 1605, -1, { n: 2, r: 0.7 })];
     this.things = [[980, 'desk'], [1230, 'printer'], [2060, 'desk']];
     Object.assign(he, { sheet: shared.suit, frame: 'stand', x: 164, y: FLOOR - 4, dir: 1, inside: true });
     this.focus = 0.4;
@@ -155,16 +193,31 @@ export class Outro extends Scene {
     he.inside = false;
     he.y = FLOOR;
     cam.tz = 1.1;
-    const say = (str, a, life = 1.5) => this.say(str, { at: a, life, k: 2 });
-    yield* this.walkTo(560, 112);
-    say('MORNING, BOSS.', this.back[0]);
-    yield* this.walkTo(900, 112);
+    const say = (str, a, life = 1.7) => this.say(str, { at: a, life, k: 2, me: a === he });
+    yield* this.walkTo(330, 100);
+    // Under his own name for a second. He lets himself have one
+    cam.tz = 1.02;
+    yield* this.pose(['gaze', 1.5], ['stand', 0.25]);
+    cam.tz = 1.12;
+    yield* this.walkTo(470, 112);
+    say('THEY ASKED WHO INTRODUCED US.', this.back[0]);
+    yield* this.walkTo(640, 100);
+    say('SEND THEM WHAT WE SHIPPED.', he);
+    yield* this.walkTo(850, 112);
+    say('TWO VERSIONS. WHICH ONE?', this.back[3]);
+    yield* this.walkTo(1010, 104);
+    he.frame = 'talk0';
+    say('THE ONE NOBODY HAS TO LEARN.', he, 2);
+    yield* this.pose(['talk0', 0.5], ['talk1', 0.6], ['talk0', 0.5], ['stand', 0.2]);
     paper(1230, FLOOR - 100, 5, 120);
-    yield* this.walkTo(1290, 112);
-    say('YOU MAY PASS.', this.back[4]);
-    yield* this.walkTo(1700, 112);
-    yield* this.walkTo(1790, 112);
-    say('IT OPENS IN THE BROWSER!', this.back[7], 1.7);
+    yield* this.walkTo(1240, 112);
+    say('THE RULES CHANGED AGAIN.', this.back[4]);
+    yield* this.walkTo(1410, 104);
+    say('GOOD. SO DID WE.', he);
+    yield* this.walkTo(1720, 116);
+    say('IT OPENS IN SECONDS!', this.back[7]);
+    yield* this.walkTo(1880, 104);
+    say('MAKE IT ONE.', he);
     yield* this.walkTo(2240, 118);
     this.back[9].quiet = false;
     yield* this.walkTo(DESK, 100);
@@ -214,12 +267,42 @@ export class Outro extends Scene {
     this.art.props.draw(g, 'lift', lx, ly);
     if (this.he.inside) this.people();
     this.leaves([this.art.props, 'door'], lx, ly, 256, 72);
+    this.art.props.draw(g, this.coat, STAND - cam.x, ly);
+    if (this.coat === 'stand0') this.drawRifle(STAND - 14 - cam.x, ly - 3);
     if (!this.he.inside) this.people();
+    if (this.swirl != null) this.drawSwirl(this.he.x - cam.x, ly);
     if (this.lamp) glow(g, lx, ly - 252, 60, '#fff0c0', 0.9);
     for (let i = 0; i < 20; i++) { const v = 120 + (i % 7) * 50; const X = (((i * 211 - this.t * v - cam.x) % (view.w + 200)) + view.w + 200) % (view.w + 200) - 100; g.globalAlpha = 0.25; g.fillStyle = '#ffe8c4'; g.fillRect(Math.round(X), 120 + ((i * 97) % 330), 8 + (i % 5) * 5, 1); }
     g.globalAlpha = 1;
     this.fx();
     this.sunrise(0.16);
+  }
+
+  /** The jacket going round him: a dark ribbon with a lit edge, front half only when it is in front. */
+  drawSwirl(x, y) {
+    const turn = this.swirl * Math.PI * 2.6 - 0.4;
+    const open = Math.sin(Math.min(1, this.swirl * 2.4 + 0.25) * 1.57) * Math.min(1, (1 - this.swirl) * 5);
+    for (let i = 119; i >= 0; i--) {
+      const u = i / 119;
+      const q = turn - u * 2.9;
+      if (Math.sin(q) < -0.3) continue; // behind him
+      const X = x + Math.cos(q) * (62 - u * 14);
+      const top = y - 152 + u * 26 + Math.sin(q) * 14 + Math.sin(u * 9 + this.swirl * 14) * 4;
+      const h = (92 * (1 - u * 0.72) + Math.sin(u * 15 + this.swirl * 20) * 7) * open;
+      if (h < 3) continue;
+      const fold = Math.sin(u * 21 + this.swirl * 9);
+      g.fillStyle = fold > 0.55 ? '#34384f' : fold > -0.3 ? '#1d1f2d' : '#101119';
+      g.fillRect(Math.round(X - 1), Math.round(top), 3, Math.round(h));
+      g.fillStyle = '#e8b878'; g.fillRect(Math.round(X - 1), Math.round(top), 3, 1);
+      if (i % 3 === 0) { g.fillStyle = '#6a3440'; g.fillRect(Math.round(X - 1), Math.round(top + h - 2), 3, 2); }
+    }
+  }
+
+  /** He won't be needing it upstairs. */
+  drawRifle(x, y) {
+    g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(-1.32);
+    for (const [a, b, w, h, c] of [[0, -4, 17, 9, '#3a2a22'], [17, -4, 26, 7, '#23252f'], [17, -4, 26, 2, '#8a92a8'], [24, 3, 5, 10, '#14151c'], [43, -3, 28, 3, '#4a5064'], [43, -3, 28, 1, '#aab2c8'], [68, -5, 3, 3, '#23252f']]) { g.fillStyle = c; g.fillRect(a, b, w, h); }
+    g.restore();
   }
 
   /** Everything rides up a little so the man clears the lower bar. */
@@ -242,22 +325,12 @@ export class Outro extends Scene {
       g.fillStyle = '#2a2c38'; g.fillRect(0, sy, view.w, 5); g.fillStyle = '#ffd890'; g.fillRect(0, top - 5, view.w, 2);
       for (let x = 24; x < view.w; x += 96) { g.fillStyle = '#23252f'; g.fillRect(x, sy + 14, 60, 4); g.fillRect(x + 20, sy + 98, 60, 4); }
     }
-    const span = this.rise - Math.floor(this.rise);
-    const slab = span * STOREY - SLAB / 2;
     const cx = Math.round(-((cabin.width - view.w) / 2));
     g.drawImage(cabin, cx, 0);
     const hx = Math.round(view.w / 2); const hy = 516;
     const man = ([sheet, frame]) => sheet.draw(g, frame, hx, hy);
     g.fillStyle = 'rgba(6,8,16,.4)'; g.beginPath(); g.ellipse(hx, hy + 1, 34, 5, 0, 0, 7); g.fill();
-    if (this.next && span > 0) {
-      g.save(); g.beginPath(); g.rect(0, 0, view.w, slab); g.clip(); man(this.next); g.restore();
-      g.save(); g.beginPath(); g.rect(0, slab, view.w, VH); g.clip(); man(this.worn); g.restore();
-      // The floor's shadow crosses him; whatever changes, changes in the dark
-      const k = g.createLinearGradient(0, slab - 130, 0, slab + 130);
-      k.addColorStop(0, 'rgba(6,7,14,0)'); k.addColorStop(0.4, 'rgba(6,7,14,.93)'); k.addColorStop(0.6, 'rgba(6,7,14,.93)'); k.addColorStop(1, 'rgba(6,7,14,0)');
-      g.fillStyle = k; g.fillRect(0, slab - 130, view.w, 260);
-      glow(g, hx, slab - 90, 260, '#ffe0a8', 0.35);
-    } else man(this.worn);
+    man(this.worn);
     // Reflections on the glass
     g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(160,190,230,.05)';
     for (let i = 0; i < 4; i++) { const x = i * 330 - 40; g.beginPath(); g.moveTo(x, 470); g.lineTo(x + 190, 58); g.lineTo(x + 250, 58); g.lineTo(x + 60, 470); g.fill(); }
@@ -277,7 +350,7 @@ export class Outro extends Scene {
     const lx = 164 - cam.x; const ly = 500 - cam.y;
     if (this.he.inside) this.people();
     this.leaves([props, 'steel'], lx, ly, 264, 72);
-    for (const a of this.back) { const f = a.n ? `${a.frame}${Math.floor(this.t * a.r + a.x) % a.n}` : a.frame; g.fillStyle = 'rgba(40,20,20,.22)'; g.beginPath(); g.ellipse(a.x - cam.x, a.y - cam.y, 30, 4, 0, 0, 7); g.fill(); a.sheet.draw(g, f, a.x - cam.x, a.y - cam.y, { flip: a.dir < 0 }); if (a.frame.endsWith('_work')) this.shared.items.draw(g, 'chai', a.x + a.dir * 33 - cam.x, a.y - 118 - cam.y, { sx: 0.8, sy: 0.8 }); }
+    for (const a of this.back) { const near = a.see && Math.abs(this.he.x - a.x) < 230; if (near) { a.t0 ??= this.t; a.dir = this.he.x < a.x ? -1 : 1; } const f = near ? `${a.frame}_see${Math.min(a.see - 1, Math.floor((this.t - a.t0) * 2.4))}` : a.n ? `${a.frame}${Math.floor(this.t * a.r + a.x) % a.n}` : a.frame; g.fillStyle = 'rgba(40,20,20,.22)'; g.beginPath(); g.ellipse(a.x - cam.x, a.y - cam.y, 30, 4, 0, 0, 7); g.fill(); a.sheet.draw(g, f, a.x - cam.x, a.y - cam.y, { flip: a.dir < 0 }); if (a.frame.endsWith('_work')) this.shared.items.draw(g, 'chai', a.x + a.dir * 33 - cam.x, a.y - 118 - cam.y, { sx: 0.8, sy: 0.8 }); }
     this.art.foes.dunes.draw(g, 'cactus_base', 1160 - cam.x, FLOOR - 4 - cam.y);
     for (const [x, n] of this.things) props.draw(g, n, x - cam.x, FLOOR + 4 - cam.y);
     // Meeting-room drone, promoted
@@ -316,9 +389,11 @@ export class Outro extends Scene {
       const a = clamp(l.t * 5) * clamp((l.life - l.t) * 4);
       const x = (l.at.x - cam.x - (cam.fx ?? 0)) * cam.zoom + (cam.fx ?? 0);
       const w = measure(l.str, l.k) + 24; const X = clamp(x, w / 2 + 12, view.w - w / 2 - 12);
-      og.fillStyle = `rgba(28,18,28,${0.86 * a})`; og.fillRect(Math.round(X - w / 2), 118, w, 32); og.fillRect(Math.round(X - 5), 150, 10, 6);
-      text(og, l.str, X, 127, { k: l.k, c: '#fff6e0', align: 'center', alpha: a });
+      const y = l.me ? 84 : 118;
+      og.fillStyle = l.me ? `rgba(240,184,60,${0.95 * a})` : `rgba(28,18,28,${0.86 * a})`; og.fillRect(Math.round(X - w / 2), y, w, 32); og.fillRect(Math.round(X - 5), y + 32, 10, 6);
+      text(og, l.str, X, y + 9, { k: l.k, c: l.me ? '#1a1218' : '#fff6e0', align: 'center', alpha: a });
     }
+    if (this.waited > 1.6 && Math.sin(this.waited * 4) > -0.6) text(og, device.kind === 'touch' ? 'TAP WHEN YOU ARE READY' : 'PRESS D WHEN YOU ARE READY', view.w / 2, VH - 88, { k: 2, c: '#fff6e0', align: 'center', shadow: '#1a1018' });
     if (this.set === 'ride' && !this.face && !this.wrist) { const i = Math.min(3, Math.round(this.rise)); text(og, this.art.views[i].name, view.w / 2, 72, { k: 3, c: '#ffcf70', align: 'center', shadow: '#0a0a12' }); }
     if (this.titles === undefined || this.over) return;
     const t = this.titles;
@@ -327,8 +402,7 @@ export class Outro extends Scene {
     const k = view.w < 860 ? 4 : 6;
     text(og, 'KRISH', x, 190, { k, c: '#fff', shadow: '#05060b', alpha: ease(t * 2) });
     text(og, 'KHANVILKAR', x, 190 + k * 9, { k, c: '#f0b83c', shadow: '#05060b', alpha: ease((t - 0.25) * 2) });
-    text(og, 'Builds products from first principles', x, 206 + k * 19, { k: 2, c: '#f4efe2', shadow: '#05060b', alpha: ease((t - 0.9) * 2) });
-    text(og, 'to live users.', x, 228 + k * 19, { k: 2, c: '#f4efe2', shadow: '#05060b', alpha: ease((t - 0.9) * 2) });
-    text(og, 'Available now.', x, 262 + k * 19, { k: 2, c: '#f0b83c', shadow: '#05060b', alpha: ease((t - 1.7) * 2) });
+    text(og, 'Founder and CEO, Seedr', x, 206 + k * 19, { k: 2, c: '#f4efe2', shadow: '#05060b', alpha: ease((t - 0.9) * 2) });
+    text(og, 'Nobody opened the door. He built one.', x, 240 + k * 19, { k: 2, c: '#f0b83c', shadow: '#05060b', alpha: ease((t - 1.7) * 2) });
   }
 }

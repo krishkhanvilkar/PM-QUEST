@@ -12,6 +12,7 @@ export const OY = 206;
 
 const THIGH = 44;
 const SHIN = 42;
+const TALL = 1.045; // six foot two; everyone who borrows this body gets it at the ordinary size
 const UPPER = 27;
 const FORE = 25;
 
@@ -25,16 +26,18 @@ const BASE = {
   fist: false, lid: 0.25, wind: 0,
   wear: 0, // 0 clean, 1 dusty and nicked, 2 torn, 3 wrecked
   open: 0, // jacket being torn open, 0..1
-  headFn: null, pistol: false, // other people borrow this body
+  build: 1, headFn: null, pistol: false, // other people borrow this body
 };
 
 export function krish(pose = {}) {
   const P = { ...BASE, ...pose };
+  const tall = P.headFn ? 1 : TALL;
+  P.hip = [P.hip[0], P.hip[1] * tall];
   const suit = P.outfit === 'suit';
-  const f = new Ink(W, H, OX, OY);
+  const f = new Ink(W, H, OX, OY, P.scale ?? 1);
   const c = Math.cos(P.lean);
   const s = Math.sin(P.lean);
-  const T = (w, l, h) => [P.hip[0] + w * c + l * s, P.hip[1] + l * c - w * s, h];
+  const T = (w, l, h) => [P.hip[0] + (w *= P.build) * c + l * s, P.hip[1] + l * c - w * s, h];
   const shN = T(-17 + P.twist, 44);
   const shF = T(16.4 + P.twist, 43);
   const far = reach(shF, [shF[0] + P.handF[0], shF[1] + P.handF[1]], UPPER, FORE, P.bendF ?? (P.gun === null ? 1 : -1));
@@ -43,12 +46,12 @@ export function krish(pose = {}) {
     arm(f, shF, far, suit, true, P);
   };
   if (!P.gunFront) armF();
-  leg(f, [P.hip[0] + 5.4, P.hip[1]], P.footF, P.toeF, true, suit, P.wear);
-  leg(f, [P.hip[0] - 5.2, P.hip[1]], P.footN, P.toeN, false, suit, P.wear);
+  leg(f, [P.hip[0] + 5.4, P.hip[1]], P.footF, P.toeF, true, suit, P.wear, tall);
+  leg(f, [P.hip[0] - 5.2, P.hip[1]], P.footN, P.toeN, false, suit, P.wear, tall);
   neck(f, T, suit && !P.open);
   if (suit && !P.open) jacket(f, T);
   else {
-    const m = henley(f, T);
+    const m = henley(f, T, !!P.headFn);
     if (P.wear) wornCloth(f, m, P, c, s);
     if (P.open) torn(f, T, P.open);
   }
@@ -65,8 +68,8 @@ export function krish(pose = {}) {
 }
 
 // ------------------------------------------------------------------ legs
-function leg(f, h, foot, toe, far, suit, wear) {
-  const { mid, end } = reach(h, [foot[0], foot[1] + 8], THIGH, SHIN, 1);
+function leg(f, h, foot, toe, far, suit, wear, tall) {
+  const { mid, end } = reach(h, [foot[0], foot[1] + 8], THIGH * tall, SHIN * tall, 1);
   const k = suit ? (far ? SUITF : SUIT) : far ? SLACKF : SLACK;
   shoe(f, end, toe, far, suit);
   // Full at the top, a clean knee, a slim calf, the hem breaking once on the shoe
@@ -210,7 +213,7 @@ function neck(f, T, suit) {
   if (!suit) f.brush(T(-3.6, 57), T(1.6, 48), SKIN[3], { bend: -0.8, clip: m });
 }
 
-function henley(f, T) {
+function henley(f, T, crew) {
   const k = HENLEY;
   // Square shoulders, long lats, small waist
   const m = f.form([
@@ -241,6 +244,11 @@ function henley(f, T) {
   g([-20, 42], [-13, 34], k[0], 1.8, 1.4);
   g([19.8, 41], [15, 34], k[1], 1.6, -1);
   g([-12.6, -4], [12, -4], k[0], 1.8, 0, 1.8);
+  if (crew) { // other people do theirs up
+    f.flat([T(-7.4, 54.4), T(-3, 50.4), T(3, 49.6), T(7.6, 53.6), T(6, 55), T(2, 52.4), T(-3, 53)], k[1]);
+    f.brush(T(-6.8, 54), T(7, 53.4), k[4], { w: 1, bend: -3.4 });
+    return m;
+  }
   // First two buttons open: collarbone, sternum, the inside of the chest
   const o = f.form([T(-6, 53.4, 1), T(-3.4, 45), T(0.8, 34.4, 1), T(2.6, 34.4, 1), T(5, 44), T(6.8, 52.8, 1)], SKIN[2]);
   f.form([T(-7, 54), T(-1.4, 54), T(-0.4, 46), T(1, 38), T(0.4, 33), T(-4, 44)], SKIN[1], o);

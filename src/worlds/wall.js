@@ -15,7 +15,7 @@ const CLAUSES = ['NOTWITHSTANDING', 'HEREINAFTER', 'SUBJECT TO', 'AS AMENDED', '
 /** The Grey Zone. It does not say no. It leans over the wall and says it depends. */
 class GreyZone extends Boss {
   constructor(world, end) {
-    super(world, { name: 'THE GREY ZONE', hp: 165, segments: 10, x: end - 235, barC: '#ffb040', soft: true });
+    super(world, { name: 'THE GREY ZONE', hp: 80, segments: 10, x: end - 235, barC: '#ffb040', soft: true });
     this.eye = { x: 0, y: 0 };
     this.clauses = [];
     this.hands = [this.rest(0), this.rest(1)];
@@ -67,7 +67,7 @@ class GreyZone extends Boss {
       dust(h.x, FLOOR, 16, { v: 260, r: 14 });
       ring(h.x, FLOOR - 8, 120, '#cfd8dc');
       this.strike(h);
-      for (const d of [-1, 1]) for (let q = 0; q < (this.rage ? 2 : 1); q++) foeShot(this.world, h.x + d * 60, FLOOR - 16, d > 0 ? 0 : Math.PI, { v: 300 + q * 110, r: 11, c: '#ffb040', life: 1.5 });
+      for (const d of [-1, 1]) for (let q = 0; q < (this.rage ? 2 : 1); q++) foeShot(this.world, h.x + d * 60, FLOOR - 16, d > 0 ? 0 : Math.PI, { v: 225 + q * 90, r: 11, c: '#ffb040', life: 1.5 });
       yield* this.wait(0.75);
       yield* this.back(h, i);
     }
@@ -97,7 +97,7 @@ class GreyZone extends Boss {
       const str = CLAUSES[Math.floor(rand(CLAUSES.length))];
       this.clauses.push({ str, w: measure(str, 2) + 20, x: this.x - 60, y: FLOOR - (high ? 132 : 32), v: this.rage ? 390 : 330, t: 0 });
       sfx('warn');
-      yield* this.wait(this.rage ? 0.72 : 0.95);
+      yield* this.wait(this.rage ? 1 : 1.25);
     }
     yield* this.wait(1);
   }
@@ -114,7 +114,7 @@ class GreyZone extends Boss {
         d.t += dt;
         if (d.gone || d.t < 0.8) continue;
         d.gone = true;
-        foeShot(this.world, d.x, cam.y - 20, Math.PI / 2, { v: 620, r: 12, c: '#ff4a3a' });
+        foeShot(this.world, d.x, cam.y - 20, Math.PI / 2, { v: 480, r: 12, c: '#ff4a3a' });
         sfx('foe');
       }
     }
@@ -123,7 +123,7 @@ class GreyZone extends Boss {
   }
 
   *summon() {
-    for (let i = 0; i < (this.rage ? 3 : 2); i++) { this.world.add('flyer', this.x - 60 - i * 60, { up: 330, gift: i === 0 && this.world.player.hp < 5 ? 'chai' : undefined }); yield* this.wait(0.35); }
+    for (let i = 0; i < (this.rage ? 3 : 2); i++) { this.world.add('flyer', this.x - 60 - i * 60, { up: 330, gift: i === 0 && this.world.player.hp < 7 ? 'chai' : undefined }); yield* this.wait(0.35); }
     yield* this.wait(1.6);
   }
 
@@ -241,11 +241,12 @@ export default {
   arena: LENGTH - 850,
   checkpoints: [170, 1450, 2750, 4050, 5150],
   layers: [{ src: 'sky', p: 0.03, drift: 9 }, { src: 'far', p: 0.1 }, { src: 'near', p: 0.26, glows: true }, { src: 'street', p: 0.82, glows: true }],
-  cameos: ['giant', 'drake', 'boulders', 'couriers', 'charge', 'intern', 'watcher', 'portal', 'incursion', 'saucer', 'timecar', 'sheet', 'lightning'],
+  vistas: { period: 3620, p: 0.82, list: [[420, 700], [1200, 1720], [2200, 2780]] },
+  cameos: ['colossus', 'cables', 'regent', 'duel', 'home', 'cycle', 'giant', 'drake', 'boulders', 'couriers', 'charge', 'intern', 'watcher', 'portal', 'incursion', 'saucer', 'timecar', 'sheet', 'lightning'],
   crowd: { layer: 3, y: 503, list: [
-    [470, 'you1', 2, 0.8], [620, 'you3', 2, 1.1, true], [760, 'sword', 2, 0.5], [1110, 'uncle', 2, 0.5], [1420, 'cat', 2, 0.9], [1560, 'bag', 2, 3.1, true],
-    [1860, 'guest', 4, 4.4], [2030, 'sheet', 2, 2.2, true], [2380, 'rocker', 4, 7], [2600, 'astro', 2, 0.8, true], [2870, 'marine', 2, 0.9], [3080, 'pink', 2, 1],
-    [3400, 'rider', 2, 2, true], [3700, 'turban', 4, 6.2], [4010, 'sleuth', 2, 0.6], [4230, 'you2', 2, 1.2, true], [4500, 'cat', 2, 1.1, true], [4720, 'guest', 4, 4], [5010, 'sword', 2, 0.6, true]] },
+    [330, 'tara', 2, 0.5], [470, 'chemist', 2, 0.6], [620, 'straw', 2, 2, true], [760, 'sword', 2, 0.5], [930, 'maya', 2, 0.6, true], [1110, 'uncle', 2, 0.5], [1260, 'stapler', 2, 0.8], [1420, 'cat', 2, 0.9], [1560, 'bag', 2, 3.1, true],
+    [1720, 'rhea', 2, 0.6], [1860, 'guest', 4, 4.4], [2030, 'sheet', 2, 2.2, true], [2210, 'tux', 2, 0.4, true], [2380, 'rocker', 4, 7], [2600, 'astro', 2, 0.8, true], [2740, 'noor', 2, 0.5], [2870, 'marine', 2, 0.9], [3080, 'pink', 2, 1],
+    [3240, 'stranger', 2, 0.5], [3400, 'rider', 2, 2, true], [3560, 'chef', 2, 1.4], [3700, 'turban', 4, 6.2], [3860, 'maya', 2, 0.6], [4010, 'sleuth', 2, 0.6], [4230, 'twin2', 2, 1.2, true], [4310, 'twin1', 2, 1.1, true], [4500, 'cat', 2, 1.1, true], [4620, 'tara', 2, 0.5, true], [4720, 'guest', 4, 4], [5010, 'sword', 2, 0.6, true], [5160, 'sweet', 2, 0.5]] },
   skins: { gunner: 'guard', flyer: 'seal', roller: 'tape', turret: 'ballista' },
   plain: ['flyer'],
   wet: { y: 516, alpha: 0.3, wave: 1.6, squash: 1.35, tint: 'rgba(10,20,24,.3)' },
@@ -290,9 +291,12 @@ export default {
     g.globalCompositeOperation = 'lighter'; g.fillStyle = k; g.fillRect(0, 0, view.w, VH); g.globalCompositeOperation = 'source-over';
   },
   card: {
-    kicker: 'SEEDR  /  THE FIRST PIVOT',
-    title: 'The rules became the design.',
-    facts: ['Seedr: a proof-of-work discovery network for founders, builders and investors. In live closed beta.', 'Founder and CEO since April 2026.', 'Redesigned around SEBI and the IT Act as a non-transactional discovery layer.'],
-    link: ['Read the decision', 'https://krishkhanvilkar.vercel.app/decisions/regulation-pivot'],
+    kicker: '2026  /  SEEDR, THE FIRST PIVOT',
+    title: 'I cut my favourite version.',
+    text: 'The Seedr I loved moved money. SEBI and the IT Act had a view on that. So I gave up the transaction revenue and kept the part that mattered: founders, builders and investors finding each other by what they have shipped.',
+    was: ['Pitch', 'Transact', 'Take a cut'],
+    now: ['Show what you shipped', 'Get found', 'Meet'],
+    proof: 'The regulation is part of the spec.',
+    link: ['Why I cut it', 'https://krishkhanvilkar.vercel.app/decisions/regulation-pivot'],
   },
 };

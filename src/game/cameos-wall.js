@@ -12,7 +12,7 @@ const quake = (n) => { cam.shake = Math.max(cam.shake, n * options.shake); };
 export const WALL = {
   // Something taller than the wall takes a look over it
   giant: (d) => {
-    const x0 = rand(0.3, 0.8) * W();
+    const x0 = d.spot();
     return { layer: 1, p: 0.14, life: 16, draw(g, t, dx, c) {
       const up = ease(t / 3.4) * (1 - ease((t - 13) / 3));
       const stride = Math.sin(t * 1.7);
@@ -74,7 +74,7 @@ export const WALL = {
   } }),
   // Week one. Nobody told him this was not in the job description
   intern: (d) => {
-    const x0 = rand(0.35, 0.6) * W();
+    const x0 = d.spot();
     return { layer: 2, p: 0.26, life: 12, draw(g, t, dx, c) {
       const y = horizon() - 194;
       const x = x0 + dx;

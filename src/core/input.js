@@ -1,11 +1,11 @@
-// Keyboard, gamepad and touch all end up as the same handful of buttons.
+// Keyboard, mouse, gamepad and touch all end up as the same handful of buttons.
 const KEYS = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
-  KeyJ: 'fire', KeyZ: 'fire', KeyF: 'fire', ControlLeft: 'fire', KeyK: 'jump', KeyX: 'jump', Space: 'jump', KeyL: 'dash', KeyC: 'dash', ShiftLeft: 'dash', ShiftRight: 'dash',
+  Space: 'jump', KeyK: 'jump', KeyJ: 'fire', KeyF: 'fire', ShiftLeft: 'dash', ShiftRight: 'dash', KeyL: 'dash',
   Enter: 'ok', Escape: 'pause', KeyP: 'pause', KeyM: 'mute',
 };
 const NAMES = ['left', 'right', 'up', 'down', 'fire', 'jump', 'dash', 'ok', 'pause', 'mute'];
-const src = { key: {}, touch: {}, pad: {}, script: {} };
+const src = { key: {}, mouse: {}, touch: {}, pad: {}, script: {} };
 export const held = {};
 export const hit = {};
 export const device = { kind: matchMedia?.('(pointer: coarse)').matches ? 'touch' : 'keys' };
@@ -16,7 +16,7 @@ const gesture = () => { if (first) { const f = first; first = null; f(); } };
 
 addEventListener('keydown', (e) => {
   const b = KEYS[e.code];
-  if (!b || e.metaKey || (e.ctrlKey && e.code !== 'ControlLeft')) return;
+  if (!b || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.target.closest?.('a,button,input') && ['Enter', 'Space'].includes(e.code)) return;
   e.preventDefault();
   device.kind = 'keys';
@@ -24,12 +24,21 @@ addEventListener('keydown', (e) => {
   gesture();
 });
 addEventListener('keyup', (e) => { const b = KEYS[e.code]; if (b) src.key[b] = false; });
-addEventListener('blur', () => { src.key = {}; src.touch = {}; });
+// Left mouse button shoots, anywhere on the picture that is not a button
+addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest?.('a,button,input,#sheet,#pad')) return;
+  e.preventDefault();
+  device.kind = 'keys';
+  src.mouse.fire = true;
+  queued.add('fire');
+});
+addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse' && e.button === 0) src.mouse = {}; });
+addEventListener('blur', () => { src.key = {}; src.mouse = {}; src.touch = {}; });
 addEventListener('pointerdown', gesture);
 
 export function touch(b, on) { if (on && !src.touch[b]) queued.add(b); src.touch[b] = on; }
 export function script(b, on) { if (on && !src.script[b]) queued.add(b); src.script[b] = on; }
-export function releaseAll() { src.key = {}; src.touch = {}; src.script = {}; queued.clear(); }
+export function releaseAll() { src.key = {}; src.mouse = {}; src.touch = {}; src.script = {}; queued.clear(); }
 
 function readPad() {
   const p = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null;
@@ -45,7 +54,7 @@ function readPad() {
 export function readInput() {
   readPad();
   for (const n of NAMES) {
-    held[n] = !!(src.key[n] || src.touch[n] || src.pad[n] || src.script[n]);
+    held[n] = !!(src.key[n] || src.mouse[n] || src.touch[n] || src.pad[n] || src.script[n]);
     hit[n] = queued.has(n);
   }
   queued.clear();

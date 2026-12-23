@@ -10,6 +10,13 @@ import { KINDS } from './foes.js';
 import { Prop, Pickup } from './props.js';
 import { updateShots, drawShots, updateDanger, drawDanger } from './weapons.js';
 import { Director } from './director.js';
+import { Crowd } from './crowd.js';
+import { Aside, afterFall, whileIdle, refuses } from './aside.js';
+
+const BORED = 24; // seconds of nothing before he says something
+
+/** Two in every three, but anyone carrying something always turns up. */
+const thin = (list) => list.filter((e, i) => e.o?.gift || i % 3 !== 2);
 
 export class World {
   static async load(def, shared) {
@@ -28,8 +35,9 @@ export class World {
     this.floor = def.floor;
     this.t = 0;
     this.time = 0;
-    this.stats = { kills: 0, shots: 0, hits: 0, pages: 0, falls: 0, taken: new Set() };
+    this.stats = { kills: 0, near: 0, shots: 0, hits: 0, pages: 0, falls: 0, taken: new Set() };
     this.director = new Director(this, def.cameos, art);
+    this.crowd = def.crowd ? new Crowd(this, def.crowd, art.crowd) : null;
     this.checkpoint = 0;
     this.reset();
   }
@@ -44,7 +52,7 @@ export class World {
     this.plan = [];
     this.gates = [];
     this.def.build(this);
-    this.plan = this.plan.filter((s) => s.x > start + 60).sort((a, b) => a.x - b.x);
+    this.plan = thin(this.plan.filter((s) => s.x > start + 60).sort((a, b) => a.x - b.x));
     this.gates = this.gates.filter((q) => q.x > start).sort((a, b) => a.x - b.x);
     this.solids = [...this.solids, ...this.props.filter((p) => p.solid || p.oneway)];
     this.player = new Player(this.art.hero, start, this.floor);
@@ -66,6 +74,7 @@ export class World {
 
   update(dt) {
     this.t += dt;
+    if (this.aside) { this.aside.update(dt); updateFx(dt); return; }
     if (this.freeze > 0) { this.freeze -= dt; return; }
     if (this.slowT > 0) { this.slowT -= dt; dt *= this.slowK; }
     if (!this.over && !this.player.locked) this.time += dt;
@@ -83,7 +92,18 @@ export class World {
     updateDanger(this, dt);
     updateFx(dt);
     this.director.update(dt);
+    this.crowd?.update(dt);
+    this.chat(dt);
     this.follow(dt);
+  }
+
+  /** The street sees everything. x is in world units. */
+  react(kind, x) { this.crowd?.react(kind, x - cam.x); }
+
+  speak(str, life = 2.2) { this.line = { str, t: 0, life }; }
+  chat(dt) {
+    if (this.line) { this.line.t += dt; if (this.line.t > this.line.life) this.line = null; }
+    if (this.player.idle > BORED && !this.gate && !this.bossOn) { this.speak(whileIdle(this.bored = (this.bored ?? -1) + 1), 2.8); this.player.idle = 1; }
   }
 
   tips() {
@@ -114,7 +134,7 @@ export class World {
     if (this.foes.some((f) => f.gated && !f.dead)) return;
     q.wait -= 1 / 60;
     if (q.wait > 0) return;
-    if (q.n < q.waves.length) { for (const [kind, side, o] of q.waves[q.n]) this.add(kind, side < 0 ? this.minX - 50 : this.maxX + 50, { ...o, gated: true }); q.n++; q.wait = 0.35; return; }
+    if (q.n < q.waves.length) { for (const [kind, side, o] of thin(q.waves[q.n].map((e) => Object.assign([...e], { o: e[2] })))) this.add(kind, side < 0 ? this.minX - 50 : this.maxX + 50, { ...o, gated: true }); q.n++; q.wait = 0.8; return; }
     this.gate = null;
     this.minX = 0;
     this.maxX = this.def.length;
@@ -127,11 +147,21 @@ export class World {
     this.maxX = this.def.length;
     this.bossOn = new this.def.Boss(this, this.def.length);
     // Every loss teaches both sides something
-    this.bossOn.hp *= 1 - Math.min(0.5, 0.16 * (this.bossFalls ?? 0));
+    this.bossOn.hp *= 1 - Math.min(0.6, 0.25 * (this.bossFalls ?? 0));
     this.foes = this.foes.filter((f) => f.dead);
     this.plan = [];
     this.foes.push(this.bossOn);
+    this.react('boss', this.def.length);
     play(this.def.song, 2);
+  }
+
+  /** He is down. Usually that means again from the last flag; twice in a run he simply declines. */
+  fell() {
+    if (!refuses(this.stats.falls + 1)) { this.retry(); this.speak(afterFall(this.stats.falls), 2.4); return; }
+    this.stats.falls++;
+    if (this.bossOn) this.bossOn.hp *= 0.75;
+    this.shots.length = 0;
+    this.aside = new Aside(this, this.stats.falls);
   }
 
   retry() { this.stats.falls++; cam.fade = 1; this.fadeIn = true; const b = this.bossOn; if (b) this.bossFalls = (this.bossFalls ?? 0) + 1; this.reset(); play(this.def.song, 1); if (b) setIntensity(1); }
@@ -162,7 +192,7 @@ export class World {
       if (metas[i]) this.lamps(metas[i].glows, x0, y, w);
       this.director.draw(g, i);
       def.after?.(g, this, i);
-      if (def.crowd && i === def.crowd.layer) this.people(def.crowd, -cam.x * l.p);
+      if (def.crowd && i === def.crowd.layer) this.crowd.draw(g);
     });
     const gr = this.art.ground;
     const gy = Math.round(def.groundY - cam.y);
@@ -178,16 +208,7 @@ export class World {
     if (def.wet) reflect(def.wet.y - cam.y, { ...def.wet, t: this.t });
     def.front?.(g, this);
     if (def.rain) rain(g, this.t, def.rain);
-  }
-
-  /** Everyone who is not fighting. */
-  people({ list, y, drop }, ox) {
-    for (const [x, name, n = 2, rate = 1, flip = false, up = 0] of list) {
-      const X = Math.round(x + ox);
-      if (X < -120 || X > view.w + 120) continue;
-      const f = Math.floor(this.t * rate + x) % n;
-      this.art.crowd.draw(g, `${name}${f}`, X, y - up - cam.y + (drop ?? 0), { flip });
-    }
+    this.aside?.draw();
   }
 
   lamps(list, x0, y, w) {

@@ -56,7 +56,7 @@ const drive = (x) => `(() => {
   if (${x} < 0) { w.gate = null; w.foes.length = 0; }
   q.x = ${x} < 0 ? w.def.arena + 20 : ${x}; q.y = 500; __game.cam.x = q.x - 300;
   window.__drive = () => {
-    q.inv = 9; q.hp = 8; w.hint = null;
+    q.inv = 9; q.hp = 12; w.hint = null;
     if (${x} < 0 && !w.bossOn) { w.gate = null; w.foes.length = 0; w.minX = 0; w.maxX = w.def.length; }
     const b = w.bossOn; const d = b ? (b.stand ?? b.x - 380) - q.x : 99; const mx = Math.abs(d) > 40 ? Math.sign(d) : 0;
     __game.script('right', mx > 0 || (b && !mx && q.dir < 0)); __game.script('left', mx < 0);
@@ -75,8 +75,8 @@ const clips = await Promise.all([
   clip('', '__game.toIntro()', 60 * 7, 16, ['opening', 6]),
   clip('?level=0', drive(2300), 30, 16, ['city', 4]),
   clip('?level=1', drive(1500), 60, 16, ['wall', 5]),
-  clip('?level=2', drive(-1), BOSS_LEAD, 18, ['dunes', 9]),
-  clip('', '__game.toOutro()', 60 * 28, 16, ['office', 8]),
+  clip('?level=2', drive(-1), BOSS_LEAD, 18, ['dunes', 12]),
+  clip('', '__game.toOutro()', 60 * 42, 16, ['office', 8]),
 ]);
 await Promise.all([card, icon]);
 film('docs/film.gif', clips, 10);

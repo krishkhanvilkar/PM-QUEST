@@ -4,7 +4,7 @@ import { Atlas, json, progress } from './core/assets.js';
 import { setFont, text } from './core/text.js';
 import { readInput, hit, onFirstGesture, device, releaseAll, script, held } from './core/input.js';
 import { setFxSheet, setWriter } from './core/fx.js';
-import { startAudio, sfx, play, audioState } from './core/audio.js';
+import { startAudio, sfx, play, muffle, audioState } from './core/audio.js';
 import { options, strain } from './core/options.js';
 import { $, showCard, showEnd, showOptions, showWork, showPad, sheetOpen, toggleMute } from './core/dom.js';
 import { World } from './game/world.js';
@@ -27,11 +27,11 @@ let paused = false;
 const totals = { kills: 0, falls: 0, time: 0 };
 
 async function loadShared() {
-  const [font, fx, items, cameo, crowd, suit, ...hero] = await Promise.all([json('assets/font.json'), Atlas.load('assets/fx'), Atlas.load('assets/items'), Atlas.load('assets/cameo'), Atlas.load('assets/crowd'), Atlas.load('assets/hero/suit'), ...[0, 1, 2, 3].map((n) => Atlas.load(`assets/hero/w${n}`))]);
+  const [font, fx, items, cameo, grand, crowd, suit, face, ...hero] = await Promise.all([json('assets/font.json'), Atlas.load('assets/fx'), Atlas.load('assets/items'), Atlas.load('assets/cameo'), Atlas.load('assets/grand'), Atlas.load('assets/crowd'), Atlas.load('assets/hero/suit'), Atlas.load('assets/night/face'), ...[0, 1, 2, 3].map((n) => Atlas.load(`assets/hero/w${n}`))]);
   setFont(font);
   setFxSheet(fx);
   setWriter((c, str, x, y, p, u) => text(c, str, x, y, { c: p.c, k: p.s, align: 'center', shadow: '#05060b', alpha: Math.min(1, (1 - u) * 3) }));
-  return { fx, items, cameo, crowd, suit, hero };
+  return { fx, items, cameo, grand, crowd, suit, face, hero };
 }
 
 // ------------------------------------------------------------------ playing a universe
@@ -92,11 +92,11 @@ function finish(w) {
 
 function next() { if (LEVELS[level + 1]) startLevel(level + 1); else toOutro(); }
 
-async function toOutro() {
+async function toOutro({ straight = false } = {}) {
   busy(true);
   const art = await loadOutro();
   busy(false);
-  setMode(new Outro(shared, art, () => showEnd({ pages, ...totals }, () => { cam.fade = 0; toTitle(); })));
+  setMode(new Outro(shared, art, () => showEnd(straight ? null : { pages, ...totals }, () => { cam.fade = 0; toTitle(); }), { straight }));
 }
 
 // ------------------------------------------------------------------ shell
@@ -124,7 +124,9 @@ function busy(on) { $('load').hidden = !on; }
 function pause() {
   if (paused || sheetOpen() || !mode?.playing || mode.done) return;
   paused = true;
-  showOptions({ playing: true, close: () => { paused = false; }, quit: () => { paused = false; toTitle(); }, skip: () => { finish(mode.world); } });
+  muffle(true);
+  const resume = () => { paused = false; muffle(false); };
+  showOptions({ playing: true, close: resume, quit: () => { resume(); toTitle(); }, skip: () => { resume(); finish(mode.world); } });
 }
 
 function layout() {
@@ -141,7 +143,7 @@ function step() {
   readInput();
   if (hit.mute) toggleMute();
   if (hit.pause) pause();
-  if (mode.skip && (hit.ok || hit.pause) && mode.t > 0.6) { mode.finish(); return; }
+  if (mode.skip && (hit.pause || (hit.ok && !mode.asks)) && mode.t > 0.6) { mode.finish(); return; }
   if (!paused && !sheetOpen()) mode.update(STEP);
   updateCamera(STEP);
 }
@@ -191,7 +193,7 @@ async function boot() {
   const bar = setInterval(() => $('load').firstElementChild.style.setProperty('--p', `${(100 * progress.done) / Math.max(1, progress.total)}%`), 80);
   shared = await loadShared();
   $('play').onclick = () => { startAudio(); sfx('ui'); toIntro(); };
-  $('work').onclick = () => { sfx('ui'); showWork(() => $('work').focus()); };
+  $('work').onclick = () => { startAudio(); sfx('ui'); toOutro({ straight: true }); };
   $('opts').onclick = () => { sfx('ui'); showOptions({ close: () => $('opts').focus() }); };
   $('skip').onclick = () => mode.finish?.();
   if (query.has('level')) await startLevel(+query.get('level')); else await toTitle();

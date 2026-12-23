@@ -1,4 +1,4 @@
-// The opposition. Each one says what it is about to do before it does it.
+// The opposition. Each one says what it is about to do before it does it, and they take turns.
 import { cam, glow, view } from '../core/view.js';
 import { boom, sparks, paper, chunk, word } from '../core/fx.js';
 import { sfx } from '../core/audio.js';
@@ -7,6 +7,10 @@ import { foeShot } from './weapons.js';
 import { shadow } from './player.js';
 
 const GRAV = 1900;
+
+const AIM = 0.85; // seconds of warning before a gunner fires
+const TURNS = 2; // how many may be lining up a shot at once
+const free = (world, me) => world.foes.filter((f) => f !== me && !f.dead && f.lining).length < TURNS;
 
 class Foe {
   constructor(o) { Object.assign(this, { vx: 0, vy: 0, dir: -1, t: rand(1), white: 0, hp: 3, w: 34, h: 150, wait: rand(0.5, 1.1), phase: 0 }, o); this.max = this.hp; }
@@ -24,6 +28,7 @@ class Foe {
   die(world) {
     this.dead = 0.001;
     world.stats.kills++;
+    world.react(this.low || this.h < 60 ? 'boom' : 'kill', this.x);
     world.stop(0.035);
   }
 
@@ -36,7 +41,9 @@ class Foe {
 
 /** Two-legged gunner. Walks in, plants, raises, fires. */
 export class Gunner extends Foe {
-  constructor(o) { super({ hp: 3, burst: 1, range: 300 + rand(150), ...o }); this.state = 'walk'; }
+  constructor(o) { super({ hp: 2, burst: 1, range: 330 + rand(150), wait: rand(0.9, 1.7), ...o }); this.burst = Math.min(2, this.burst); this.state = 'walk'; }
+
+  get lining() { return this.state !== 'walk'; }
 
   update(world, dt) {
     this.base(dt);
@@ -50,10 +57,10 @@ export class Gunner extends Foe {
     const seen = this.x > cam.x - 20 && this.x < cam.x + view.w + 10;
     if (this.state === 'walk') {
       this.dir = Math.sign(d) || 1;
-      const far = Math.abs(d) > this.range;
+      const far = Math.abs(d) > this.range || !seen; // never lurk outside the frame
       this.vx = this.post ? 0 : far ? this.dir * (this.pace ?? 105) : 0;
       this.wait -= dt;
-      if (seen && this.wait <= 0 && (!far || Math.abs(d) < 620)) { this.state = 'aim'; this.wait = 0.55; sfx('warn'); }
+      if (seen && this.wait <= 0 && (!far || Math.abs(d) < 620) && free(world, this)) { this.state = 'aim'; this.wait = AIM; sfx('warn'); }
     } else if (this.state === 'aim') {
       this.vx = 0;
       this.dir = Math.sign(d) || 1;
@@ -62,7 +69,7 @@ export class Gunner extends Foe {
     } else {
       this.wait -= dt;
       if (this.wait <= 0) {
-        if (this.left-- > 0) { this.shoot(world); this.wait = 0.17; } else { this.state = 'walk'; this.wait = rand(1.1, 1.9); }
+        if (this.left-- > 0) { this.shoot(world); this.wait = 0.24; } else { this.state = 'walk'; this.wait = rand(2, 3.2); }
       }
     }
     this.x += (this.vx + (this.push ?? 0)) * dt;
@@ -77,7 +84,7 @@ export class Gunner extends Foe {
     const p = world.player;
     let a = Math.atan2(p.y - (p.crouch || p.slide > 0 ? 50 : 100) - my, p.x - mx);
     a = Math.round(a / (Math.PI / 8)) * (Math.PI / 8);
-    foeShot(world, mx, my, a);
+    foeShot(world, mx, my, a, { v: 205 });
     sfx('foe');
   }
 
@@ -109,7 +116,7 @@ export class Gunner extends Foe {
     else if (Math.abs(this.vx) > 10) f = `${k}_walk${Math.floor(this.phase * 8) % 8}`;
     if (!this.dead) shadow(g, x, y, 30);
     this.atlas.draw(g, f, x, y, { flip: this.dir < 0, white: this.white * 0.8, alpha: this.dead > 0.5 ? 1 - (this.dead - 0.5) * 4 : 1 });
-    if (this.state === 'aim') { const [mx, my] = this.atlas.point(f, 'muzzle', x, y, this.dir < 0); glow(g, mx, my, 10 + 34 * (1 - this.wait / 0.55), '#ff4a5a', 0.9); }
+    if (this.state === 'aim') { const [mx, my] = this.atlas.point(f, 'muzzle', x, y, this.dir < 0); glow(g, mx, my, 10 + 34 * (1 - this.wait / AIM), '#ff4a5a', 0.9); }
   }
 }
 
@@ -121,7 +128,7 @@ export function floorUnder(world, x, y) {
 
 /** Hovering eye. Bobs, locks, spits one shot, drifts. */
 export class Flyer extends Foe {
-  constructor(o) { super({ hp: 2, w: 56, h: 40, wait: rand(1, 2), alt: rand(210, 300), off: rand(120, 340) * (Math.random() < 0.5 ? -1 : 1), ...o }); }
+  constructor(o) { super({ hp: 1, w: 60, h: 46, wait: rand(1.8, 3), alt: rand(210, 300), off: rand(120, 340) * (Math.random() < 0.5 ? -1 : 1), ...o }); }
 
   update(world, dt) {
     this.base(dt);
@@ -147,10 +154,10 @@ export class Flyer extends Foe {
     if (this.wait <= 0) {
       const y = this.y - 14;
       const a = Math.atan2(p.y - 90 - y, p.x - this.x);
-      foeShot(world, this.x + Math.cos(a) * 26, y + Math.sin(a) * 26, a, { v: 250 });
-      if (this.fan) for (const f of [-0.3, 0.3]) foeShot(world, this.x, y, a + f, { v: 250 });
+      foeShot(world, this.x + Math.cos(a) * 26, y + Math.sin(a) * 26, a, { v: 185 });
+      if (this.fan) for (const f of [-0.42, 0.42]) foeShot(world, this.x, y, a + f, { v: 185 });
       sfx('foe');
-      this.wait = rand(1.9, 2.8);
+      this.wait = rand(3, 4.4);
       this.off = rand(120, 340) * (Math.random() < 0.5 ? -1 : 1);
     }
     this.touch(world);
@@ -170,7 +177,7 @@ export class Flyer extends Foe {
 
 /** Rolls at you. Jump it, slide it, or make it stop. */
 export class Roller extends Foe {
-  constructor(o) { super({ hp: 3, w: 54, h: 54, speed: 235, low: true, ...o }); }
+  constructor(o) { super({ hp: 2, w: 54, h: 54, speed: 185, low: true, ...o }); }
 
   update(world, dt) {
     this.base(dt);
@@ -200,7 +207,7 @@ export class Roller extends Foe {
 
 /** Bolted down. Sweeps, then a three-shot fan. */
 export class Turret extends Foe {
-  constructor(o) { super({ hp: 6, w: 50, h: 74, low: true, wait: rand(1, 1.8), a: Math.PI, ...o }); }
+  constructor(o) { super({ hp: 4, w: 50, h: 74, low: true, wait: rand(1.8, 2.6), a: Math.PI, ...o }); }
 
   update(world, dt) {
     this.base(dt);
@@ -210,9 +217,9 @@ export class Turret extends Foe {
     if (this.wait > 0.5) { let d = want - this.a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; this.a += clamp(d, -1.8 * dt, 1.8 * dt); }
     if (this.x < cam.x + view.w) this.wait -= dt;
     if (this.wait > 0) return;
-    for (const f of [-0.22, 0, 0.22]) foeShot(world, this.x + Math.cos(this.a) * 38, y + Math.sin(this.a) * 38, this.a + f, { v: 245 });
+    for (const f of [-0.16, 0.16]) foeShot(world, this.x + Math.cos(this.a) * 38, y + Math.sin(this.a) * 38, this.a + f, { v: 185 });
     sfx('foe');
-    this.wait = 2.3;
+    this.wait = 3.4;
   }
 
   die(world) { super.die(world); boom(this.x, this.y - 34, { big: 1 }); for (let i = 0; i < 6; i++) chunk(this.x, this.y - 40, '#4a5264'); sfx('boom'); this.remove = true; }

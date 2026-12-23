@@ -1,4 +1,4 @@
-// Universe one: the city. A hiring pipeline that only knows one word, and fourteen days to fix it.
+// Universe one: the city. Everybody knows somebody, and nobody reads the pile.
 import { cam, glow, view, shake, flash } from '../core/view.js';
 import { boom, paper, ring, sparks, chunk } from '../core/fx.js';
 import { sfx } from '../core/audio.js';
@@ -10,10 +10,10 @@ import { Boss } from '../game/boss.js';
 const LENGTH = 6900;
 const FLOOR = 514;
 
-/** The Backlog. Fourteen bars of health, one for each day. */
-class Backlog extends Boss {
+/** The Slush Pile: everything ever sent in without an introduction. Fourteen bars of health, one for each day. */
+class SlushPile extends Boss {
   constructor(world, end) {
-    super(world, { name: 'THE BACKLOG', hp: 154, segments: 14, x: end - 215, barC: '#ff5a3a' });
+    super(world, { name: 'THE SLUSH PILE', hp: 74, segments: 14, x: end - 215, barC: '#ff5a3a' });
     this.eye = { x: 0, y: 0 };
     this.drawers = [0, 0, 0];
     this.moves = ['planes', 'beam', 'stamp', 'planes', 'ball', 'beam', 'stamp'];
@@ -48,7 +48,7 @@ class Backlog extends Boss {
     for (let k = 0; k < n; k++) {
       const [x, y] = this.slots()[k % 3];
       const a = Math.atan2(p.y - 90 - y, p.x - x);
-      for (const f of this.rage ? [-0.3, 0, 0.3] : [-0.16, 0.16]) foeShot(this.world, x - 40, y, a + f, { v: 262, kind: 'paper', c: '#ff8a5a', r: 9 });
+      for (const f of this.rage ? [-0.24, 0.24] : [0]) foeShot(this.world, x - 40, y, a + f, { v: 200, kind: 'paper', c: '#ff8a5a', r: 9 });
       sfx('foe');
       yield* this.wait(0.42);
     }
@@ -58,11 +58,11 @@ class Backlog extends Boss {
 
   /** One line across the street. High: get under it. Low: get over it. */
   *beam() {
-    for (let k = 0; k < (this.rage ? 3 : 2); k++) {
+    for (let k = 0; k < 2; k++) {
       const high = Math.random() < 0.5;
       this.ray = { y: FLOOR - (high ? 128 : 34), t: 0, on: false };
       sfx('warn');
-      yield* this.wait(0.8);
+      yield* this.wait(1.1);
       this.ray.on = true;
       sfx('laser');
       shake(6);
@@ -77,7 +77,7 @@ class Backlog extends Boss {
     for (let k = 0; k < (this.rage ? 3 : 2); k++) {
       const s = { x: clamp(this.world.player.x + this.world.player.vx * 0.25, this.world.minX + 70, this.x - 210), y: -200, t: 0 };
       this.press = s;
-      while (s.t < 0.75) { s.t += yield; s.y = FLOOR - 330 - 60 * (1 - ease(s.t * 3)); }
+      while (s.t < 1) { s.t += yield; s.y = FLOOR - 330 - 60 * (1 - ease(s.t * 3)); }
       sfx('slide');
       while (s.y < FLOOR) s.y += 1500 * (yield);
       s.y = FLOOR;
@@ -86,8 +86,8 @@ class Backlog extends Boss {
       paper(s.x, FLOOR - 20, 10, 300);
       ring(s.x, FLOOR - 10, 110, '#ffd9a0');
       s.hit = 0.1;
-      for (const d of [-1, 1]) foeShot(this.world, s.x + d * 70, FLOOR - 16, d > 0 ? 0 : Math.PI, { v: 330, kind: 'paper', c: '#ff8a5a', r: 10, life: 1.3 });
-      while (s.t < 1.5) s.t += yield;
+      for (const d of [-1, 1]) foeShot(this.world, s.x + d * 70, FLOOR - 16, d > 0 ? 0 : Math.PI, { v: 245, kind: 'paper', c: '#ff8a5a', r: 10, life: 1.3 });
+      while (s.t < 1.8) s.t += yield;
       while (s.y > -200) s.y -= 900 * (yield);
       this.press = null;
     }
@@ -98,7 +98,7 @@ class Backlog extends Boss {
     for (let k = 0; k < (this.rage ? 3 : 2); k++) {
       this.drawers[0] = 1;
       yield* this.wait(0.45);
-      this.world.add('roller', this.x - 180, { up: 60, speed: 250 + k * 30 });
+      this.world.add('roller', this.x - 180, { up: 60, speed: 190 + k * 20 });
       sfx('foe');
       yield* this.wait(0.8);
     }
@@ -119,7 +119,7 @@ class Backlog extends Boss {
     }
     if (this.press) {
       this.press.hit = (this.press.hit ?? 0) - dt;
-      if (this.press.y > FLOOR - 170 && this.press.t < 1.2 && overlap({ x: this.press.x - 62, y: this.press.y - 90, w: 124, h: 90 }, p.box())) p.hurt(this.world, this.press.x);
+      if (this.press.y > FLOOR - 170 && this.press.t < 1.45 && overlap({ x: this.press.x - 62, y: this.press.y - 90, w: 124, h: 90 }, p.box())) p.hurt(this.world, this.press.x);
     }
     if (this.hp / this.max < 0.45 && Math.random() < dt * 9) sparks(this.x + rand(-140, 140), this.y - rand(60, 300), 3);
   }
@@ -179,7 +179,7 @@ class Backlog extends Boss {
 export default {
   id: 'city',
   title: 'THE CITY',
-  line: 'Everyone applied. Nobody was read.',
+  line: 'Everyone here knows someone. He knows how to build.',
   song: 'city',
   length: LENGTH,
   floor: FLOOR,
@@ -187,20 +187,21 @@ export default {
   arena: LENGTH - 850,
   checkpoints: [170, 1500, 2900, 4300, 5500],
   layers: [{ src: 'sky', p: 0.03, drift: 5 }, { src: 'far', p: 0.1, glows: true }, { src: 'near', p: 0.26, glows: true }, { src: 'street', p: 0.82, glows: true }],
-  cameos: ['kaiju', 'saucer', 'watcher', 'portal', 'train', 'taxis', 'bombers', 'timecar', 'code', 'incursion', 'lightning'],
+  vistas: { period: 4080, p: 0.82, list: [[380, 1260], [2340, 3340]] },
+  cameos: ['duel', 'regent', 'barrel', 'swinger', 'bolt', 'home', 'cycle', 'kaiju', 'saucer', 'watcher', 'portal', 'train', 'taxis', 'bombers', 'timecar', 'code', 'incursion', 'lightning'],
   crowd: { layer: 3, y: 503, list: [
-    [300, 'uncle', 2, 0.6], [560, 'you1', 2, 1.6], [655, 'you2', 2, 1.4, true], [860, 'pink', 2, 1.2], [1010, 'sleuth', 2, 0.7, true],
-    [1190, 'rider', 2, 2.2], [1580, 'rocker', 4, 7, true, 0], [1880, 'cat', 2, 0.9, true], [2120, 'sheet', 2, 2], [2290, 'astro', 2, 1],
-    [2520, 'guest', 4, 4.5], [2680, 'guest', 4, 4.1, true], [2870, 'sword', 2, 0.5], [3060, 'bag', 2, 3.4], [3240, 'marine', 2, 1.1, true], [3420, 'turban', 4, 6], [3560, 'pink', 2, 1, true],
-    [3900, 'you3', 2, 1.3, true], [4180, 'uncle', 2, 0.6], [4390, 'cat', 2, 1], [4700, 'turban', 4, 6.4, true], [4840, 'sheet', 2, 2.4, true], [4950, 'bag', 2, 3], [5200, 'sleuth', 2, 0.7], [5480, 'rider', 2, 2]] },
+    [300, 'uncle', 2, 0.6], [440, 'rhea', 2, 0.7], [560, 'twin1', 2, 1.6], [655, 'twin2', 2, 1.4, true], [860, 'pink', 2, 1.2], [1010, 'sleuth', 2, 0.7, true],
+    [1190, 'rider', 2, 2.2], [1330, 'tux', 2, 0.4], [1580, 'rocker', 4, 7, true, 0], [1730, 'maya', 2, 0.6], [1880, 'cat', 2, 0.9, true], [2010, 'sweet', 2, 0.5], [2120, 'sheet', 2, 2], [2290, 'astro', 2, 1],
+    [2520, 'guest', 4, 4.5], [2680, 'guest', 4, 4.1, true], [2780, 'noor', 2, 0.6, true], [2870, 'sword', 2, 0.5], [3060, 'bag', 2, 3.4], [3240, 'marine', 2, 1.1, true], [3420, 'turban', 4, 6], [3560, 'pink', 2, 1, true],
+    [3720, 'chef', 2, 1.4], [3900, 'twin3', 2, 1.3, true], [4040, 'tara', 2, 0.5], [4180, 'uncle', 2, 0.6], [4390, 'cat', 2, 1], [4550, 'chemist', 2, 0.6], [4700, 'turban', 4, 6.4, true], [4840, 'sheet', 2, 2.4, true], [4950, 'bag', 2, 3], [5080, 'rhea', 2, 0.6, true], [5200, 'sleuth', 2, 0.7], [5340, 'straw', 2, 2], [5480, 'rider', 2, 2]] },
   skins: { gunner: 'suit', flyer: 'drone', roller: 'ball', turret: 'printer' },
   wet: { y: 516, alpha: 0.42, wave: 2.4, squash: 1.35, tint: 'rgba(8,10,26,.3)' },
   rain: { heavy: 0.9, wind: 0.2, floor: 430 },
-  Boss: Backlog,
+  Boss: SlushPile,
   hints: [
-    { x: 180, keys: 'ARROWS OR WASD TO MOVE   J TO SHOOT   K TO JUMP', touch: 'STICK TO MOVE AND AIM   FIRE   JUMP', pad: 'STICK TO MOVE   X TO SHOOT   A TO JUMP' },
-    { x: 1080, keys: 'HOLD UP OR DOWN TO AIM', touch: 'PUSH THE STICK UP TO AIM UP', pad: 'STICK UP TO AIM UP' },
-    { x: 1640, keys: 'L TO SLIDE THROUGH ANYTHING', touch: 'SLIDE GOES THROUGH ANYTHING', pad: 'B TO SLIDE THROUGH ANYTHING' },
+    { x: 180, keys: 'A AND D TO MOVE   SPACE TO JUMP   J OR CLICK TO SHOOT', touch: 'LEFT THUMB MOVES AND AIMS   HE FIRES BY HIMSELF', pad: 'STICK TO MOVE   X TO SHOOT   A TO JUMP' },
+    { x: 1080, keys: 'HOLD W TO AIM UP', touch: 'PUSH THE STICK UP TO AIM UP', pad: 'STICK UP TO AIM UP' },
+    { x: 1640, keys: 'S AND D TOGETHER: SLIDE THROUGH ANYTHING', touch: 'STICK DOWN AND FORWARD: SLIDE THROUGH ANYTHING', pad: 'B TO SLIDE THROUGH ANYTHING' },
   ],
   build(w) {
     const taxi = (x) => { w.prop('taxi', x); w.solids.push({ x: x + 84, y: FLOOR - 119, w: 142, h: 8, oneway: true }, { x: x + 12, y: FLOOR - 80, w: 288, h: 8, oneway: true }); };
@@ -242,9 +243,12 @@ export default {
     w.drop('chai', 6010, FLOOR - 40); w.pickups.at(-1).still = true; w.pickups.at(-1).life = 1e9;
   },
   card: {
-    kicker: 'RECRUIT AI  /  JUNE TO AUGUST 2025',
-    title: 'Fourteen days from problem to production.',
-    facts: ['Stealth startup. Technical PM and AI Orchestrator.', 'An n8n multi-agent screening pipeline, from problem to production in 14 days.', '100+ applications scored.'],
-    link: ['Read the case study', 'https://krishkhanvilkar.vercel.app/recruit-ai'],
+    kicker: 'SUMMER 2025  /  RECRUIT AI',
+    title: 'The pile gets read now.',
+    text: 'I had fourteen days. The pipeline I shipped reads every application, scores it, and answers both ways. A rejected applicant gets a reason, not silence.',
+    was: ['Form', 'Inbox', 'Silence'],
+    now: ['Form', 'Extract', 'Score', 'A ranked list, and a reply to everyone'],
+    proof: '100+ applications scored. n8n and Gemini. In production on day 14.',
+    link: ['How it works', 'https://krishkhanvilkar.vercel.app/recruit-ai'],
   },
 };

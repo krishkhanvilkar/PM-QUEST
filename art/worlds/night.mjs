@@ -34,7 +34,7 @@ function station() {
   s.box(590, 100, 3, 58, '#14161e').box(756, 100, 3, 58, '#14161e');
   letters(s, 576, 168, 'NEXT TRAIN', 2, '#ffb030', 1.7);
   letters(s, 722, 168, 'LATE', 2, '#ff5a3a', 1.8);
-  letters(s, 576, 194, 'MIND THE GAP YEAR', 1, '#ffb030', 1.2);
+  letters(s, 576, 194, 'MIND THE FUNDING', 1, '#ffb030', 1.2);
   s.light(676, 186, 130, '#ffb030', 0.7, { glow: 90 });
   s.slab(1180, 164, 250, 50, '#1c3a78', { cast: 0 });
   s.box(1186, 170, 238, 38, '#e8e4d8');
@@ -126,7 +126,7 @@ export const LAYERS = {
   train: () => { packAtlas('assets/night/train', [one('coach', coach(false), 0, 262), one('wreck', coach(true), 0, 262), one('claw', claw(), 210, 60)], { width: 1300 }); },
   face: () => {
     const o = { w: 560, h: 470, hx: 262, hy: 262 };
-    const looks = { suit: { outfit: 'suit', lid: 0.25 }, blink: { outfit: 'suit', lid: 1 }, smirk: { outfit: 'suit', lid: 0.35, smirk: 1 }, henley: { outfit: 'henley', lid: 0.3, smirk: 1 } };
+    const looks = { suit: { outfit: 'suit', lid: 0.25 }, blink: { outfit: 'suit', lid: 1 }, smirk: { outfit: 'suit', lid: 0.35, smirk: 1 }, henley: { outfit: 'henley', lid: 0.3, smirk: 1 }, aside0: { outfit: 'henley', lid: 0.18, look: -3 }, asideblink: { outfit: 'henley', lid: 1 }, aside: { outfit: 'henley', lid: 0.24, look: -3, smirk: 1.4 } };
     packAtlas('assets/night/face', Object.entries(looks).map(([n, p]) => one(n, portrait(2.05, { ...o, ...p }), 280, 470)), { width: 1130 });
   },
 };

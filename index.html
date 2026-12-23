@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>PROOF OF WORK: a playable portfolio by Krish Khanvilkar</title>
-<meta name="description" content="A short, cinematic pixel-art run-and-gun about building products. Every boss is a real constraint. Play it in the browser, on desktop or phone.">
+<title>COLD START: a founder story you can play, by Krish Khanvilkar</title>
+<meta name="description" content="No introductions, no shortcuts. A cinematic pixel-art run-and-gun about building something from nothing. Every boss was real. Play it in the browser, on desktop or phone.">
 <meta name="theme-color" content="#05060b">
 <link rel="canonical" href="https://krishkhanvilkar.github.io/PM-QUEST/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="PROOF OF WORK">
-<meta property="og:description" content="A cinematic pixel-art run-and-gun about building products. Every boss is a real constraint.">
+<meta property="og:title" content="COLD START">
+<meta property="og:description" content="No introductions, no shortcuts. A cinematic pixel-art run-and-gun about building something from nothing.">
 <meta property="og:url" content="https://krishkhanvilkar.github.io/PM-QUEST/">
 <meta property="og:image" content="https://krishkhanvilkar.github.io/PM-QUEST/assets/social.png">
 <meta property="og:image:width" content="1200">
@@ -31,7 +31,11 @@
   </div>
   <div id="pad" hidden>
     <div id="stick"><b></b></div>
-    <div id="btns"><button data-b="dash" type="button">SLIDE</button><button data-b="jump" type="button">JUMP</button><button data-b="fire" type="button">FIRE</button></div>
+    <div id="btns">
+      <button data-b="dash" type="button" aria-label="Slide"><svg viewBox="0 0 16 16"><path d="M2 13h12v1H2zM3 6h2v2h2v2h4v2H6v-1H4V9H3zM4 3h2v2H4zM11 7h1v1h1v1h1v1h-1v1h-1v1h-1z"/></svg></button>
+      <button data-b="jump" type="button" aria-label="Jump"><svg viewBox="0 0 16 16"><path d="M7 2h2v1h1v1h1v1h1v1h1v2h-2V7h-1V6H9v7H7V6H6v1H5v1H3V6h1V5h1V4h1V3h1z"/></svg></button>
+      <button data-b="fire" type="button" aria-label="Fire"><svg viewBox="0 0 16 16"><path d="M7 1h2v3H7zM7 12h2v3H7zM1 7h3v2H1zM12 7h3v2h-3zM7 7h2v2H7zM4 4h2v1H5v1H4zM10 4h2v2h-1V5h-1zM4 10h1v1h1v1H4zM11 10h1v2h-2v-1h1z"/></svg></button>
+    </div>
   </div>
 </main>
 <div id="sheet" role="dialog" aria-modal="true" hidden></div>

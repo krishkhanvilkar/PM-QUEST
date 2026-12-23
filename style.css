@@ -24,13 +24,15 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* Thumbs */
 #stick { position: absolute; left: var(--l); bottom: 0; width: 46%; height: 70%; touch-action: none; }
-#stick b { position: absolute; left: 40px; bottom: calc(34px + var(--b)); width: 116px; height: 116px; border: 2px solid rgba(244,239,226,.34); border-radius: 50%; background: rgba(5,6,11,.22); }
-#stick b::after { content: ''; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: rgba(244,239,226,.5); transform: translate(var(--x, 0), var(--y, 0)); }
-#btns button { position: absolute; border-radius: 50%; border: 2px solid rgba(244,239,226,.42); background: rgba(5,6,11,.3); font-size: 14px; letter-spacing: .06em; color: rgba(255,255,255,.88); display: grid; place-items: center; }
+#stick b { position: absolute; left: 44px; bottom: calc(34px + var(--b)); width: 128px; height: 128px; border: 2px solid rgba(244,239,226,.26); border-radius: 50%; background: rgba(5,6,11,.2); opacity: .75; }
+#stick b.on { opacity: 1; border-color: rgba(244,239,226,.5); }
+#stick b::after { content: ''; position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px; border-radius: 50%; background: rgba(244,239,226,.5); transform: translate(var(--x, 0), var(--y, 0)); }
+#btns button { position: absolute; border-radius: 50%; border: 2px solid rgba(244,239,226,.42); background: rgba(5,6,11,.3); color: rgba(255,255,255,.9); display: grid; place-items: center; }
+#btns svg { width: 46%; height: 46%; fill: currentColor; pointer-events: none; }
 #btns button.on { background: rgba(240,184,60,.55); border-color: #ffe0a0; }
-#btns [data-b=fire] { right: calc(26px + var(--r)); bottom: calc(26px + var(--b)); width: 92px; height: 92px; border-color: rgba(240,184,60,.8); }
-#btns [data-b=jump] { right: calc(126px + var(--r)); bottom: calc(18px + var(--b)); width: 76px; height: 76px; }
-#btns [data-b=dash] { right: calc(40px + var(--r)); bottom: calc(130px + var(--b)); width: 66px; height: 66px; font-size: 12px; }
+#btns [data-b=fire] { right: calc(26px + var(--r)); bottom: calc(26px + var(--b)); width: 96px; height: 96px; color: #ffe0a0; border-color: rgba(240,184,60,.8); }
+#btns [data-b=jump] { right: calc(126px + var(--r)); bottom: calc(18px + var(--b)); width: 82px; height: 82px; }
+#btns [data-b=dash] { right: calc(40px + var(--r)); bottom: calc(130px + var(--b)); width: 70px; height: 70px; }
 
 /* Portrait: the phone becomes a handheld */
 .portrait #stage { inset: calc(var(--t) + 5vh) 0 auto 0; height: 77.2vw; max-height: 60vh; }
@@ -50,7 +52,12 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #sheet h2 { font-weight: 400; font-size: clamp(24px, 4.4vw, 42px); line-height: 1.14; margin: 0 0 18px; color: #fff; text-wrap: balance; }
 #sheet .k { color: var(--gold); font-size: 14px; letter-spacing: .08em; margin: 0 0 12px; }
 #sheet p, #sheet li { font-size: clamp(16px, 1.9vw, 19px); line-height: 1.5; color: #dcd8e2; margin: 0 0 10px; }
-#sheet ul { list-style: none; margin: 0 0 20px; padding: 0; }
+#sheet .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; font-size: clamp(15px, 1.7vw, 17px); }
+#sheet .flow i { width: 14px; height: 2px; background: currentColor; opacity: .6; }
+#sheet .flow.was { color: #8f8b9c; } #sheet .flow.was > span:not(.sr) { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: #c8503a; }
+#sheet .flow.now { color: #ffe0a0; } #sheet .flow.now > span:not(.sr) { background: rgba(240,184,60,.14); padding: 3px 9px; box-shadow: inset 0 -2px 0 var(--gold); }
+#sheet .proof { margin: 16px 0 4px; color: #fff; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #sheet .row { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-top: 16px; }
 #sheet a, #sheet .btn { font-size: 18px; min-height: 44px; display: inline-flex; align-items: center; color: var(--paper); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; text-decoration-color: rgba(240,184,60,.55); padding: 4px 0; }
 #sheet .btn.main { text-decoration: none; background: var(--gold); color: #17100a; padding: 8px 20px; }
@@ -64,6 +71,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #sheet .work p { margin: 0; font-size: 16px; }
 #sheet .work a { font-size: 16px; min-height: 36px; }
 #sheet dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 22px; margin: 0 0 14px; font-size: 16px; color: #dcd8e2; }
+#sheet .dim { font-size: 14px; color: var(--dim); }
 #sheet dt { color: var(--gold); } #sheet dd { margin: 0; }
 .plain { padding: 40px; }
 @keyframes in { from { opacity: 0; } }

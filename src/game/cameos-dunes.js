@@ -13,7 +13,7 @@ const puff = (g, x, y, r, a) => { g.globalAlpha = a; g.fillStyle = '#e8a468'; g.
 export const DUNES = {
   // Raised once, brought down once. The horizon will need repairs
   knight: (d) => {
-    const x0 = rand(0.25, 0.6) * W();
+    const x0 = d.spot();
     return { layer: 1, p: 0.12, life: 15, draw(g, t, dx, c) {
       const up = ease(t / 2.6) * (1 - ease((t - 12.4) / 2.4));
       const x = x0 + dx; const y = horizon() + 30 + (1 - up) * 420;
@@ -28,7 +28,7 @@ export const DUNES = {
   },
   // Something under the sand surfaces for air
   leviathan: (d) => {
-    const x0 = rand(0.15, 0.55) * W(); const span = rand(300, 420); const dir = Math.random() < 0.5 ? 1 : -1;
+    const x0 = d.spot(); const span = rand(300, 420); const dir = Math.random() < 0.5 ? 1 : -1;
     return { layer: 1, p: 0.16, life: 9, draw(g, t, dx, c) {
       const at = (u) => [x0 + (dir > 0 ? u : 1 - u) * span + dx, horizon() - 70 - Math.sin(u * Math.PI) * 210];
       const y0 = horizon() - 62;

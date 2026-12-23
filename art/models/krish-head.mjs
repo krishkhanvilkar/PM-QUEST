@@ -11,7 +11,7 @@ const dist = (p, r, g, b) => (p[0] - r) ** 2 * 0.3 + (p[1] - g) ** 2 * 0.55 + (p
 function rgb(h) { return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); }
 
 /** The master drawing. k = pixels per unit. lid 0..1 closes the eyes, smirk lifts one corner. */
-export function bust(k, { nod = 0, lid = 0.25, smirk = 0, wind = 0, w = 124, h = 132 } = {}) {
+export function bust(k, { nod = 0, look = 0, lid = 0.25, smirk = 0, wind = 0, w = 124, h = 132 } = {}) {
   const f = new Ink(Math.ceil(w * k), Math.ceil(h * k), 62 * k, 118 * k);
   const c = Math.cos(-nod);
   const s = Math.sin(-nod);
@@ -44,8 +44,8 @@ export function bust(k, { nod = 0, lid = 0.25, smirk = 0, wind = 0, w = 124, h =
   F([[16, 61], [29, 61], [28, 51], [19, 49.4]], SKIN[2], face);
   F([[-6, 59], [10, 60], [11, 55], [-6, 56]], SKIN[1], face);
   F([[17, 60], [29, 60], [27.6, 56], [18, 55]], SKIN[1], face);
-  eye(f, Q, F, B, [-6.4, 7.6], 53, lid, 2.4);
-  eye(f, Q, F, B, [18.4, 27.4], 53.4, lid, 23.6);
+  eye(f, Q, F, B, [-6.4, 7.6], 53, lid, 2.4 + look);
+  eye(f, Q, F, B, [18.4, 27.4], 53.4, lid, 23.6 + look * 0.7);
   // Brows: thick, straight, low; the near one tapers to the temple
   F([[-10.6, 59.4], [-6, 63.4], [4, 64], [10, 61.4], [9.8, 58.4], [2, 60.2], [-5, 60]], HAIR[0]);
   F([[16.6, 58.6], [17, 61.8], [23, 64], [29.4, 62.6], [30.4, 60], [24, 60.8]], HAIR[0]);
