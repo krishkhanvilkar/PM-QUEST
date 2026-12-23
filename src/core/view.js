@@ -1,7 +1,7 @@
 // The screen: a 540-line canvas, a camera with weight, and the light and glass laid over the scene.
 import { canvas } from './assets.js';
 import { clamp, damp, rand, TAU } from './util.js';
-import { options } from './options.js';
+import { options, lite } from './options.js';
 
 export const VH = 540;
 export const view = { w: 960, h: VH, scale: 1, portrait: false };
@@ -44,7 +44,7 @@ export function updateCamera(dt) {
 // Soft round light, one per colour, drawn additively
 const glows = new Map();
 export function glow(ctx, x, y, r, c, a = 1) {
-  if (a <= 0.01) return;
+  if (a <= (lite() ? 0.16 : 0.01)) return;
   if (!glows.has(c)) {
     const q = canvas(64, 64);
     const k = q.getContext('2d');
@@ -76,17 +76,30 @@ function vignette() {
   return vig;
 }
 
+// Reading a canvas while drawing to it forces a full copy per strip, so the strips come from one snapshot
+const mirror = canvas(960, VH);
+const mg = mirror.getContext('2d', { alpha: false });
+
 /** Everything drawn so far, thrown back by wet ground from line y down. */
 export function reflect(y, { alpha = 0.4, wave = 2, t = 0, squash = 1.5, tint = 'rgba(8,10,24,.35)' } = {}) {
   y = Math.round(y);
   if (y >= VH) return;
-  const step = options.low ? 4 : 2;
+  const step = 2;
+  if (mirror.width !== view.w) mirror.width = view.w;
+  const top = Math.max(0, y - Math.round((VH - y) * squash) - step);
+  mg.drawImage(scene, 0, top, view.w, y - top, 0, top, view.w, y - top);
   g.globalAlpha = alpha;
-  for (let d = 0; y + d < VH; d += step) {
+  if (lite()) { // one still, flipped copy
+    g.save();
+    g.translate(0, VH);
+    g.scale(1, -1);
+    g.drawImage(mirror, 0, top, view.w, y - top, 0, 0, view.w, VH - y);
+    g.restore();
+  } else for (let d = 0; y + d < VH; d += step) {
     const sy = y - Math.round(d * squash) - step;
     if (sy < 0) break;
     const dx = Math.round(Math.sin(d * 0.34 + t * 2.6) * wave * (0.35 + d / 60) + Math.sin(d * 0.11 - t * 1.3) * wave * 0.6);
-    g.drawImage(scene, 0, sy, view.w, step, dx, y + d, view.w, step);
+    g.drawImage(mirror, 0, sy, view.w, step, dx, y + d, view.w, step);
   }
   g.globalAlpha = 1;
   g.fillStyle = tint;

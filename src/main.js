@@ -5,7 +5,7 @@ import { setFont, text } from './core/text.js';
 import { readInput, hit, onFirstGesture, device, releaseAll, script, held } from './core/input.js';
 import { setFxSheet, setWriter } from './core/fx.js';
 import { startAudio, sfx, play, audioState } from './core/audio.js';
-import { options } from './core/options.js';
+import { options, strain } from './core/options.js';
 import { $, showCard, showEnd, showOptions, showWork, showPad, sheetOpen, toggleMute } from './core/dom.js';
 import { World } from './game/world.js';
 import { drawHud } from './game/hud.js';
@@ -49,6 +49,7 @@ class Play {
   draw() { this.world.draw(); }
 
   hud() {
+    if (this.done && this.wait <= 0) return;
     drawHud(this.world, pages);
     if (this.card < 4.2) this.titleCard();
   }
@@ -151,12 +152,20 @@ function render() {
   present();
   mode.hud?.();
 }
+/** Two seconds below 40 fps while playing, and the drawing gets lighter for the rest of the visit. */
+let slow = 0;
+function watch(dt) {
+  if (strain.on || paused || dt > 0.5) return; // a longer gap is a hidden tab, not a slow phone
+  slow = Math.max(0, slow + (dt > 0.025 ? dt : -dt * 2));
+  if (slow > 2) strain.on = true;
+}
 function frame(now) {
   requestAnimationFrame(frame);
   if (!mode || manual) return;
-  const dt = Math.min(0.1, (now - last) / 1000);
+  const gap = (now - last) / 1000;
   last = now;
-  acc += dt;
+  acc += Math.min(0.1, gap);
+  watch(gap);
   const t0 = performance.now();
   let n = 0;
   while (acc >= STEP && n < 4) { step(); acc -= STEP; n++; }
@@ -198,7 +207,7 @@ boot().catch((e) => {
 
 // Test hooks: step the simulation by hand, look inside.
 window.__game = {
-  get mode() { return mode; }, get world() { return mode?.world; }, cam, view, timing, options, script, held, audioState, device,
+  get mode() { return mode; }, get world() { return mode?.world; }, cam, view, timing, options, strain, script, held, audioState, device,
   manual(on) { manual = on; acc = 0; last = performance.now(); },
   step(n = 1) { for (let i = 0; i < n; i++) step(); render(); },
   tick: step, render, startLevel, showWork, sfx, toIntro, toTitle, toOutro, finish,

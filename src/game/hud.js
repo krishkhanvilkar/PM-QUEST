@@ -56,7 +56,6 @@ function bossBar(b) {
 
 function hint(world) {
   const H = world.hint;
-  H.t -= 1 / 60;
   if (H.t <= 0) { world.hint = null; return; }
   const line = device.kind === 'touch' ? H.touch : device.kind === 'pad' ? H.pad ?? H.keys : H.keys;
   const w = measure(line, 2) + 28;

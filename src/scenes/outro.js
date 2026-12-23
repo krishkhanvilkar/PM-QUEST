@@ -320,7 +320,7 @@ export class Outro extends Scene {
       text(og, l.str, X, 127, { k: l.k, c: '#fff6e0', align: 'center', alpha: a });
     }
     if (this.set === 'ride' && !this.face && !this.wrist) { const i = Math.min(3, Math.round(this.rise)); text(og, this.art.views[i].name, view.w / 2, 72, { k: 3, c: '#ffcf70', align: 'center', shadow: '#0a0a12' }); }
-    if (this.titles === undefined) return;
+    if (this.titles === undefined || this.over) return;
     const t = this.titles;
     const x = Math.round(view.w * 0.08);
     const q = og.createLinearGradient(0, 0, view.w * 0.7, 0); q.addColorStop(0, `rgba(10,8,18,${0.72 * clamp(t * 2)})`); q.addColorStop(1, 'rgba(10,8,18,0)'); og.fillStyle = q; og.fillRect(0, 0, view.w, VH);

@@ -113,9 +113,19 @@ export class Player {
     a = assist(world, mx, my, a);
     fire(world, this.weapon, mx, my, a);
     world.stats.shots++;
+    this.pointBlank(world, w);
     this.kick = 0.05;
     if (!options.calm) cam.shake = Math.max(cam.shake, w.kick * options.shake);
     casing(this.x + this.dir * 24, this.y - 120, this.dir);
+  }
+
+  /** The rifle sits above a knee-high crate, so whatever he is leaning on takes the shot too. */
+  pointBlank(world, w) {
+    if (this.aim !== 'f') return;
+    const b = this.box();
+    const reach = { ...b, x: b.x + this.dir * 14 };
+    const p = world.props.find((o) => !o.gone && o.hp && overlap(reach, o) && !overlap(b, o));
+    if (p) { p.hit(w.dmg, world); sparks(this.dir > 0 ? p.x : p.x + p.w, p.y + 14, 3, { c: '#ffd9a0' }); }
   }
 
   move(world, dt) {

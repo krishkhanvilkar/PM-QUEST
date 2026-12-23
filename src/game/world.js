@@ -126,13 +126,15 @@ export class World {
     this.minX = this.def.length - Math.max(view.w, 900);
     this.maxX = this.def.length;
     this.bossOn = new this.def.Boss(this, this.def.length);
+    // Every loss teaches both sides something
+    this.bossOn.hp *= 1 - Math.min(0.5, 0.16 * (this.bossFalls ?? 0));
     this.foes = this.foes.filter((f) => f.dead);
     this.plan = [];
     this.foes.push(this.bossOn);
     play(this.def.song, 2);
   }
 
-  retry() { this.stats.falls++; cam.fade = 1; this.fadeIn = true; const b = this.bossOn; this.reset(); play(this.def.song, 1); if (b) setIntensity(1); }
+  retry() { this.stats.falls++; cam.fade = 1; this.fadeIn = true; const b = this.bossOn; if (b) this.bossFalls = (this.bossFalls ?? 0) + 1; this.reset(); play(this.def.song, 1); if (b) setIntensity(1); }
 
   follow(dt) {
     const p = this.player;

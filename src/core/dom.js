@@ -19,6 +19,7 @@ export function openSheet(html, { clear = false, close = null } = {}) {
   box.className = clear ? 'clear' : '';
   box.replaceChildren(el(`<div>${html}</div>`));
   box.hidden = false;
+  document.body.classList.add('reading');
   box.scrollTop = 0;
   onClose = close;
   releaseAll();
@@ -29,6 +30,7 @@ export function openSheet(html, { clear = false, close = null } = {}) {
 export function closeSheet() {
   if (!sheetOpen()) return;
   $('sheet').hidden = true;
+  document.body.classList.remove('reading');
   $('sheet').replaceChildren();
   releaseAll();
   const f = onClose;
@@ -55,19 +57,19 @@ export function showCard(card, stats, next) {
 }
 
 const P = PORTFOLIO;
-export const WORK = `
-  <p class="k">KRISH KHANVILKAR</p><h2>I build products from first principles to live users.</h2>
+const HEAD = `<p class="k">KRISH KHANVILKAR</p><h2>I build products from first principles to live users.</h2>
+  <p>Looking for APM and Founder's Office roles. Based in Mumbai, open to relocating, can join immediately.</p>`;
+const WORK = `
   <div class="work">
     <div><h3>Seedr</h3><p>A proof-of-work discovery network for founders, builders and investors. Live closed beta. Founder and CEO since April 2026.</p><a href="${P}seedr" target="_blank" rel="noopener">Case study</a> &nbsp; <a href="https://seedr.space/" target="_blank" rel="noopener">seedr.space</a></div>
     <div><h3>Recruit AI</h3><p>Technical PM and AI Orchestrator at a stealth startup. n8n multi-agent screening, problem to production in 14 days, 100+ applications scored.</p><a href="${P}recruit-ai" target="_blank" rel="noopener">Case study</a></div>
     <div><h3>Hospital operations platform</h3><p>Product Architect, pilot, 2025. Workflow fit and change management decide adoption.</p><a href="${P}decisions/hospital-pilot" target="_blank" rel="noopener">The decision</a></div>
     <div><h3>Campus Connect</h3><p>A 25-page product requirements document, November 2025.</p><a href="${P}campus-connect" target="_blank" rel="noopener">Read about the spec</a></div>
     <div><h3>Teardowns</h3><p>How two hiring and matching products really work.</p><a href="${P}teardowns/linkedin-easy-apply" target="_blank" rel="noopener">LinkedIn Easy Apply</a> &nbsp; <a href="${P}teardowns/yc-cofounder-matching" target="_blank" rel="noopener">YC co-founder matching</a></div>
-  </div>
-  <p>Looking for APM and Founder's Office roles. Based in Mumbai, open to relocating, can join immediately.</p>`;
+  </div>`;
 
 export function showWork(close) {
-  const box = openSheet(`${WORK}<div class="row"><a class="btn main" href="${P}" target="_blank" rel="noopener">OPEN THE PORTFOLIO</a><button class="btn" type="button" data-x>Back</button></div>`, { clear: true, close });
+  const box = openSheet(`${HEAD}<div class="row top"><a class="btn main" href="${P}" target="_blank" rel="noopener">OPEN THE PORTFOLIO</a><button class="btn" type="button" data-x>Back</button></div>${WORK}`, { clear: true, close });
   box.querySelector('[data-x]').onclick = closeSheet;
 }
 
@@ -75,8 +77,8 @@ const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStar
 /** After the credits that are not credits. */
 export function showEnd({ pages, kills, falls, time }, again) {
   const full = pages >= 25;
-  const box = openSheet(`<p class="stats"><span><b>${pages}/25</b> pages</span><span><b>${clock(time)}</b> on foot</span><span><b>${kills}</b> objections handled</span><span><b>${falls}</b> ${falls === 1 ? 'fall' : 'falls'}, all recovered</span></p>${full ? '<p class="k">ALL 25 PAGES. THE SPEC IS COMPLETE.</p>' : ''}
-    ${WORK}<div class="row"><a class="btn main" href="${P}" target="_blank" rel="noopener">OPEN THE PORTFOLIO</a><button class="btn" type="button" data-x>Play again</button></div>`, { clear: true, close: again });
+  const box = openSheet(`<p class="stats"><span><b>${pages}/25</b> pages</span><span><b>${clock(time)}</b> on foot</span><span><b>${kills}</b> objections handled</span><span><b>${falls || 'No'}</b> ${falls === 1 ? 'fall' : 'falls'}${falls ? ', all recovered' : ''}</span></p>${full ? '<p class="k">ALL 25 PAGES. THE SPEC IS COMPLETE.</p>' : ''}
+    ${HEAD}<div class="row top"><a class="btn main" href="${P}" target="_blank" rel="noopener">OPEN THE PORTFOLIO</a><button class="btn" type="button" data-x>Play again</button></div>${WORK}`, { clear: true, close: again });
   box.querySelector('[data-x]').onclick = closeSheet;
 }
 

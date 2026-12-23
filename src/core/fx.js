@@ -1,7 +1,7 @@
 // Particles, explosions, casings, rain. Everything is pooled in one list and capped.
 import { cam, glow, view, VH, shake } from './view.js';
 import { rand, TAU, clamp } from './util.js';
-import { options } from './options.js';
+import { options, lite } from './options.js';
 
 const list = [];
 const MAX = 420;
@@ -76,7 +76,7 @@ export function drawFx(g) {
 // Rain: two sheets of streaks sliding at different depths
 let drops = null;
 export function rain(g, t, { heavy = 1, wind = 0.24, floor = null } = {}) {
-  if (options.calm) heavy *= 0.5;
+  if (options.calm || lite()) heavy *= 0.5;
   if (!drops) drops = Array.from({ length: 170 }, () => ({ x: Math.random(), y: Math.random(), z: 0.4 + Math.random() * 0.6 }));
   const n = drops.length * heavy;
   for (let L = 0; L < 2; L++) {

@@ -26,7 +26,7 @@ function mark(g, x, y, t, w = 62) { g.strokeStyle = Math.floor(t * 12) % 2 ? '#f
 /** The Install. It only wants to be on your phone. All of it. */
 class Install extends Boss {
   constructor(world, end) {
-    super(world, { name: 'THE INSTALL', hp: 145, segments: 10, x: end - 130, barC: '#5af0b0', soft: true });
+    super(world, { name: 'THE INSTALL', hp: 120, segments: 10, x: end - 130, barC: '#5af0b0', soft: true });
     this.head = 0;
     this.open = 0;
     this.sway = { x: 0, y: 0 };
