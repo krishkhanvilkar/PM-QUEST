@@ -1,15 +1,36 @@
-# PM-QUEST
+# PROOF OF WORK
 
-My product work as a playable neon side-scroller. Jump under a block to unlock a project.
+A playable portfolio by Krish Khanvilkar: a short, cinematic pixel-art run-and-gun where every boss is a real product constraint.
 
-**[Play →](https://krishkhanvilkar.github.io/PM-QUEST/)**
+![Clips from the opening, the three worlds and the ending](docs/film.gif)
 
-Move with WASD or the arrow keys, jump with Space or W. Six blocks, six projects: Seedr, its regulatory pivot, its rebuild for the web, recruit.ai, a hospital-operations pilot and the Campus Connect PRD.
+**[Play it in the browser](https://krishkhanvilkar.github.io/PM-QUEST/)**, on desktop or phone. No time to play? "Straight to the work" is on the title screen.
 
-## Why a game
+## The worlds
 
-A portfolio is a product too, and most of them get skimmed. This one asks for thirty seconds of play, and you remember what you unlocked.
+| World | Boss | The work behind it |
+|---|---|---|
+| The City | The Backlog | [Recruit AI](https://krishkhanvilkar.vercel.app/recruit-ai): problem to production in 14 days |
+| The Wall | The rules | [Seedr's first pivot](https://krishkhanvilkar.vercel.app/decisions/regulation-pivot): the rules became the design |
+| The Dunes | The Install | [Seedr's second pivot](https://krishkhanvilkar.vercel.app/decisions/android-to-web): Android to web |
 
-## Under the hood
+![The City](docs/shots/city.png)
+![The Wall](docs/shots/wall.png)
 
-One HTML file and the Canvas 2D API: gravity, platform collision, hit-from-below detection, particle bursts and a modal per project. No framework, no dependencies, no build step. Served on GitHub Pages.
+## Controls
+
+| | Keyboard | Touch |
+|---|---|---|
+| Move and aim | Arrows or WASD | Left stick |
+| Shoot | J, Z, F or Ctrl | FIRE |
+| Jump | K, X or Space | JUMP |
+| Slide | L, C or Shift | SLIDE |
+| Pause / mute | Esc or P / M | Top of the screen |
+
+Gamepads work too. Options include story mode, screen shake, calmer effects and lighter graphics.
+
+## How it is made
+
+Plain JavaScript modules and Canvas 2D. No framework, no runtime dependencies, no build step to play. All art is drawn by the code in `art/` and baked to `assets/`; all music and sound is synthesised in the browser. The nods to films, games and books are original drawings.
+
+Run it with any static file server from this folder. Design notes: [docs/DESIGN.md](docs/DESIGN.md).

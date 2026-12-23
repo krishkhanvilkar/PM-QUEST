@@ -54,3 +54,55 @@ function lzw(idx) {
   for (let i = 0; i < bytes.length; i += 255) { const c = bytes.slice(i, i + 255); parts.push(Buffer.from([c.length, ...c])); }
   return Buffer.concat(parts);
 }
+
+/** 255 colours for a set of frames: split the widest box of colours until there are enough. */
+function medianCut(frames, size) {
+  const count = new Map();
+  for (const f of frames) for (let i = 0; i < f.px.length; i += 4) { const c = ((f.px[i] >> 2) << 12) | ((f.px[i + 1] >> 2) << 6) | (f.px[i + 2] >> 2); count.set(c, (count.get(c) || 0) + 1); }
+  const box = (list) => {
+    const lo = [63, 63, 63]; const hi = [0, 0, 0]; let n = 0;
+    for (const [c, k] of list) { n += k; for (let a = 0; a < 3; a++) { const v = (c >> (12 - a * 6)) & 63; lo[a] = Math.min(lo[a], v); hi[a] = Math.max(hi[a], v); } }
+    const span = hi.map((v, a) => v - lo[a]); const axis = span.indexOf(Math.max(...span));
+    return { list, axis, score: span[axis] * Math.sqrt(n), n };
+  };
+  const boxes = [box([...count])];
+  while (boxes.length < size) {
+    boxes.sort((a, b) => b.score - a.score);
+    const b = boxes[0];
+    if (b.list.length < 2 || !b.score) break;
+    const at = (e) => (e[0] >> (12 - b.axis * 6)) & 63;
+    b.list.sort((x, y) => at(x) - at(y));
+    let sum = 0; let i = 0;
+    while (i < b.list.length - 1 && sum < b.n / 2) sum += b.list[i++][1];
+    boxes.splice(0, 1, box(b.list.slice(0, Math.max(1, i))), box(b.list.slice(Math.max(1, i))));
+  }
+  const table = []; const index = new Map();
+  boxes.forEach((b, q) => {
+    const s = [0, 0, 0];
+    for (const [c, k] of b.list) { index.set(c, q); for (let a = 0; a < 3; a++) s[a] += ((c >> (12 - a * 6)) & 63) * k; }
+    table.push(s.map((v) => Math.min(255, Math.round((v / b.n) * 4 + 2))));
+  });
+  return { table, index };
+}
+
+/** A longer film: every clip gets its own palette, and only pixels that change are stored. */
+export function film(path, clips, delay = 9) {
+  const { w, h } = clips[0][0];
+  const size = [w & 255, w >> 8, h & 255, h >> 8];
+  const out = [Buffer.from('GIF89a'), Buffer.from([...size, 0x70, 0, 0, 0x21, 0xff, 11]), Buffer.from('NETSCAPE2.0'), Buffer.from([3, 1, 0, 0, 0])];
+  for (const frames of clips) {
+    const { table, index } = medianCut(frames, 255);
+    const pal = Buffer.alloc(768);
+    table.forEach((c, i) => pal.set(c, i * 3));
+    let last = null;
+    for (const f of frames) {
+      const full = new Uint8Array(w * h);
+      for (let i = 0; i < full.length; i++) full[i] = index.get(((f.px[i * 4] >> 2) << 12) | ((f.px[i * 4 + 1] >> 2) << 6) | (f.px[i * 4 + 2] >> 2));
+      const idx = last ? full.map((v, i) => (v === last[i] ? 255 : v)) : full;
+      last = full;
+      out.push(Buffer.from([0x21, 0xf9, 4, 5, delay & 255, delay >> 8, 255, 0, 0x2c, 0, 0, 0, 0, ...size, 0x87]), pal, Buffer.from([8]), lzw(idx), Buffer.from([0]));
+    }
+  }
+  out.push(Buffer.from([0x3b]));
+  writeFileSync(path, Buffer.concat(out));
+}
