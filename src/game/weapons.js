@@ -120,6 +120,7 @@ export function updateDanger(world, dt) {
 export function drawDanger(g, world) {
   for (const d of world.danger) {
     const x = Math.round(d.x - cam.x);
+    if (d.kind.startsWith('tile')) { g.save(); g.translate(x, Math.round(d.y - cam.y)); g.rotate(d.t * 7 * Math.sign(d.vx || 1)); world.art.boss.draw(g, d.kind, 0, 0); g.restore(); glow(g, x, d.y - cam.y, 44, d.c, 0.6); continue; }
     const y = Math.round(d.y - cam.y);
     if (y > VH + 20) continue;
     glow(g, x, y, d.r * 3.6, d.c, 0.75 + 0.2 * Math.sin(d.t * 30));

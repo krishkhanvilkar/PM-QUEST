@@ -11,17 +11,18 @@ export function dressed(swap, pose) {
   try { return krish(pose); } finally { for (const k in keep) keep[k].forEach((c, i) => { tones[k][i] = c; }); }
 }
 
-export function gunnerFrames(id, swap, headFn, base = {}) {
+export function gunnerFrames(id, swap, headFn, base = {}, after = null) {
   const pose = (p) => ({ outfit: 'suit', pistol: true, ...base, ...p, headFn: (f, n, P) => headFn(f, n, P, p.face ?? 'calm') });
   const F = {
     stand: { gun: -1.1, handF: [12, -46], handN: [-5, -51] },
     aim: { gun: 0, handF: [40, -6], face: 'warn', handN: [-5, -51] },
     fire: { gun: 0.08, handF: [37, -4], face: 'fire', twist: -1.5, handN: [-5, -51] },
+    work: { gun: null, handF: [24, -20], handN: [-5, -51] }, // after hours: no pistol, one mug
     die0: { gun: 0.9, handF: [30, 14], hip: [-6, 90], lean: -0.34, footF: [16, 6], footN: [-12, 0], handN: [-34, -20], bendN: 1, face: 'dead' },
     die1: { gun: null, handF: [30, 6], hip: [-16, 52], lean: -0.95, footF: [36, 4], toeF: 0.4, footN: [16, 0], handN: [-26, -30], bendN: 1, face: 'dead' },
   };
   for (let i = 0; i < 8; i++) F[`walk${i}`] = { ...walk(i / 8), gunFront: true, gun: -1.1, handF: [12 - 6 * Math.cos((i / 8) * Math.PI * 2), -47], handN: [-6 + 13 * Math.cos((i / 8) * Math.PI * 2), -50] };
-  return Object.entries(F).map(([k, p]) => { const r = dressed(swap, pose(p)); return { name: `${id}_${k}`, img: r.img, pts: r.pts, ox: OX, oy: OY }; });
+  return Object.entries(F).map(([k, p]) => { const r = dressed(swap, pose(p)); after?.(r.img, k, r.pts); return { name: `${id}_${k}`, img: r.img, pts: r.pts, ox: OX, oy: OY }; });
 }
 
 /** A monitor for a head. It has already read your résumé. */

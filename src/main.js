@@ -6,16 +6,19 @@ import { readInput, hit, onFirstGesture, device, releaseAll, script, held } from
 import { setFxSheet, setWriter } from './core/fx.js';
 import { startAudio, sfx, play, audioState } from './core/audio.js';
 import { options } from './core/options.js';
-import { $, showCard, showOptions, showWork, showPad, sheetOpen, toggleMute } from './core/dom.js';
+import { $, showCard, showEnd, showOptions, showWork, showPad, sheetOpen, toggleMute } from './core/dom.js';
 import { World } from './game/world.js';
 import { drawHud } from './game/hud.js';
 import { Intro, loadIntro } from './scenes/intro.js';
+import { Outro, loadOutro } from './scenes/outro.js';
 import { Title } from './scenes/title.js';
 import city from './worlds/city.js';
+import wall from './worlds/wall.js';
+import dunes from './worlds/dunes.js';
 
 const STEP = 1 / 60;
 const query = new URLSearchParams(location.search);
-const LEVELS = [city];
+const LEVELS = [city, wall, dunes];
 let shared = null;
 let mode = null;
 let level = 0;
@@ -86,7 +89,14 @@ function finish(w) {
   showCard(w.def.card, w.stats, next);
 }
 
-function next() { if (LEVELS[level + 1]) startLevel(level + 1); else startLevel(0); }
+function next() { if (LEVELS[level + 1]) startLevel(level + 1); else toOutro(); }
+
+async function toOutro() {
+  busy(true);
+  const art = await loadOutro();
+  busy(false);
+  setMode(new Outro(shared, art, () => showEnd({ pages, ...totals }, () => { cam.fade = 0; toTitle(); })));
+}
 
 // ------------------------------------------------------------------ shell
 function setMode(m) {
@@ -191,5 +201,5 @@ window.__game = {
   get mode() { return mode; }, get world() { return mode?.world; }, cam, view, timing, options, script, held, audioState, device,
   manual(on) { manual = on; acc = 0; last = performance.now(); },
   step(n = 1) { for (let i = 0; i < n; i++) step(); render(); },
-  tick: step, render, startLevel, showWork, sfx, toIntro, toTitle,
+  tick: step, render, startLevel, showWork, sfx, toIntro, toTitle, toOutro, finish,
 };

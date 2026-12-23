@@ -14,12 +14,12 @@ import { Director } from './director.js';
 export class World {
   static async load(def, shared) {
     const at = (n) => `assets/${def.id}/${n}`;
-    const [layers, metas, ground, foes, props, boss] = await Promise.all([
+    const [layers, metas, ground, foes, props, boss, own] = await Promise.all([
       Promise.all(def.layers.map((l) => image(`${at(l.src)}.png`))),
       Promise.all(def.layers.map((l) => (l.glows ? json(`${at(l.src)}.json`) : null))),
-      image(`${at('ground')}.png`), Atlas.load(at('foes')), Atlas.load(at('props')), Atlas.load(at('boss')),
+      image(`${at('ground')}.png`), Atlas.load(at('foes')), Atlas.load(at('props')), Atlas.load(at('boss')), def.own ? Atlas.load(at('cameo')) : null,
     ]);
-    return new World(def, { ...shared, layers, metas, ground, foes, props, boss });
+    return new World(def, { ...shared, layers, metas, ground, foes, props, boss, own });
   }
 
   constructor(def, art) {
@@ -59,7 +59,7 @@ export class World {
   page(x, y) { const id = `${this.def.id}${x}`; if (!this.stats.taken.has(id)) this.pickups.push(new Pickup(this.art.items, 'page', x, this.floor - y, { still: true, life: 1e9, id })); }
   gateAt(x, waves) { this.gates.push({ x, waves }); }
   drop(kind, x, y) { this.pickups.push(new Pickup(this.art.items, kind, x, y)); }
-  add(kind, x, o = {}) { const F = KINDS[kind]; const f = new F({ atlas: this.art.foes, skin: this.def.skins[kind], x, y: this.floor - (o.up ?? 0), ...o }); this.foes.push(f); return f; }
+  add(kind, x, o = {}) { const F = KINDS[kind]; const f = new F({ atlas: this.art.foes, skin: this.def.skins[kind], plain: this.def.plain?.includes(kind), x, y: this.floor - (o.up ?? 0), ...o }); this.foes.push(f); return f; }
 
   stop(s) { this.freeze = Math.max(this.freeze, options.calm ? 0 : s); }
   slow(k, s) { this.slowK = k; this.slowT = s; }
@@ -87,6 +87,7 @@ export class World {
   }
 
   tips() {
+    if (this.hint) this.hint.t -= 1 / 60;
     this.told ??= new Set();
     for (const h of this.def.hints ?? []) if (this.player.x >= h.x && !this.told.has(h.x)) { this.told.add(h.x); if (this.player.x < h.x + 500) this.hint = { ...h, t: 5.5 }; }
   }
@@ -105,7 +106,7 @@ export class World {
       setIntensity(2);
     }
     if (this.gate) this.runGate();
-    if (!this.bossOn && px > this.def.arena && !this.player.dead) this.startBoss();
+    if (!this.bossOn && !this.gate && px > this.def.arena && !this.player.dead) this.startBoss();
   }
 
   runGate() {
@@ -158,6 +159,7 @@ export class World {
       for (let x = Math.round(x0); x < view.w; x += w) g.drawImage(im, x, y);
       if (metas[i]) this.lamps(metas[i].glows, x0, y, w);
       this.director.draw(g, i);
+      def.after?.(g, this, i);
       if (def.crowd && i === def.crowd.layer) this.people(def.crowd, -cam.x * l.p);
     });
     const gr = this.art.ground;

@@ -162,7 +162,7 @@ export class Flyer extends Foe {
     const x = this.x - cam.x;
     const y = this.y - cam.y;
     const f = `${this.skin}${Math.floor(this.t * 16) % 2}`;
-    this.atlas.draw(g, f, x, y, { flip: this.dir < 0, white: this.white * 0.8 });
+    this.atlas.draw(g, f, x, y, { flip: this.dir < 0 && !this.plain, white: this.white * 0.8 });
     const c = this.gift ? '#7cf5d8' : '#ff3a4a';
     glow(g, x + this.dir * 14, y - 16, this.wait < 0.6 && !this.dead ? 20 + 26 * (1 - this.wait / 0.6) : 16, c, 0.8);
   }

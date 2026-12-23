@@ -4,17 +4,20 @@ import { cam, view, VH, glow } from '../core/view.js';
 import { rand, clamp, TAU, ease, lerp } from '../core/util.js';
 import { sfx } from '../core/audio.js';
 import { options } from '../core/options.js';
+import { WALL } from './cameos-wall.js';
+import { DUNES } from './cameos-dunes.js';
 
 const GLYPHS = 'ABCDEFGHJKLMNPRSTUVXYZ0123456789';
 
 // Sky flashes stay behind the street, so the fight in front is never washed out
 const sky = { a: 0, c: '#fff' };
-const flash = (a, c) => { sky.a = options.calm ? a * 0.3 : a; sky.c = c; };
+export const flash = (a, c) => { sky.a = options.calm ? a * 0.3 : a; sky.c = c; };
 
 export class Director {
   constructor(world, names, art) {
     this.world = world;
     this.art = art.cameo;
+    this.own = art.own;
     this.shared = art;
     this.names = names;
     this.bag = [];
@@ -52,6 +55,8 @@ const horizon = () => 500 - cam.y;
 const W = () => view.w;
 
 export const CAMEOS = {
+  ...WALL,
+  ...DUNES,
   // Something very large out past the harbour, with a spine full of light
   kaiju: (d) => {
     const from = W() * rand(0.45, 0.8);

@@ -71,6 +71,15 @@ export function showWork(close) {
   box.querySelector('[data-x]').onclick = closeSheet;
 }
 
+const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+/** After the credits that are not credits. */
+export function showEnd({ pages, kills, falls, time }, again) {
+  const full = pages >= 25;
+  const box = openSheet(`<p class="stats"><span><b>${pages}/25</b> pages</span><span><b>${clock(time)}</b> on foot</span><span><b>${kills}</b> objections handled</span><span><b>${falls}</b> ${falls === 1 ? 'fall' : 'falls'}, all recovered</span></p>${full ? '<p class="k">ALL 25 PAGES. THE SPEC IS COMPLETE.</p>' : ''}
+    ${WORK}<div class="row"><a class="btn main" href="${P}" target="_blank" rel="noopener">OPEN THE PORTFOLIO</a><button class="btn" type="button" data-x>Play again</button></div>`, { clear: true, close: again });
+  box.querySelector('[data-x]').onclick = closeSheet;
+}
+
 const CONTROLS = `<dl><dt>Move, aim</dt><dd>Arrows or WASD</dd><dt>Shoot</dt><dd>J, Z or F</dd><dt>Jump</dt><dd>K, X or Space</dd><dt>Slide</dt><dd>L, C or Shift</dd><dt>Drop down</dt><dd>Down and jump</dd><dt>Pause, mute</dt><dd>Esc, M</dd></dl>`;
 
 export function showOptions({ playing = false, close = null, quit = null, skip = null } = {}) {

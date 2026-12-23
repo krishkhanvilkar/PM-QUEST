@@ -69,3 +69,5 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 @keyframes in { from { opacity: 0; } }
 @media (max-height: 480px) { #sheet { align-items: start; } #sheet h2 { margin-bottom: 10px; font-size: 24px; } #sheet p, #sheet li { font-size: 15px; margin-bottom: 6px; } }
 @media (prefers-reduced-motion: reduce) { #sheet { animation: none; } }
+#sheet .stats { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 0 0 14px; font-size: 16px; color: #cfc8bc; }
+#sheet .stats b { font-weight: 400; color: var(--gold); font-size: 22px; }
